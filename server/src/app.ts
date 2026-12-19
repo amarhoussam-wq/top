@@ -76,8 +76,14 @@ export function createApp() {
   });
 
   // Serve Astro static frontend build in production (e.g. Coolify single-container deployment)
-  const clientDistDir = path.resolve(__dirname, '../../../dist');
-  if (fs.existsSync(clientDistDir)) {
+  const candidateDistPaths = [
+    path.resolve(process.cwd(), 'dist'),
+    path.resolve(__dirname, '../../dist'),
+  ];
+  const clientDistDir = candidateDistPaths.find((dir) =>
+    fs.existsSync(path.join(dir, 'index.html'))
+  );
+  if (clientDistDir) {
     app.use(express.static(clientDistDir));
     app.get('*', (_req, res) => {
       res.status(404).sendFile(path.join(clientDistDir, 'index.html'));
