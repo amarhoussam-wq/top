@@ -1,0 +1,43 @@
+{
+  "name": "next-id-platform",
+  "version": "1.0.0",
+  "description": "NEXT ID — Digital Youth Participation Platform (El Menia, Algeria)",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n \"API,WEB\" -c \"magenta,cyan\" \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:client": "astro dev",
+    "dev:server": "tsx watch server/src/index.ts",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "astro build",
+    "build:server": "tsc -p server/tsconfig.json",
+    "start": "node server/dist/index.js",
+    "typecheck": "astro check && tsc -p server/tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.1.0",
+    "@astrojs/tailwind": "^6.0.2",
+    "astro": "^5.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "html-to-image": "^1.11.11",
+    "lucide-react": "^0.475.0",
+    "mongoose": "^8.9.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwindcss": "^3.4.17",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.4",
+    "@types/react-dom": "^19.0.2",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

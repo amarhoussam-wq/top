@@ -1,0 +1,83 @@
+import mongoose, { Schema, type Document } from 'mongoose';
+
+export interface IConsent {
+  accepted: boolean;
+  isMinorGuardianConfirmed: boolean;
+  acceptedAt: Date;
+  policyVersion: string;
+}
+
+export interface IUser extends Document {
+  displayName?: string;
+  email?: string;
+  municipality?: string;
+  interests: string[];
+  skills: string[];
+  participationPreferences: string[];
+  publicReference: string;
+  consent: IConsent;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const ConsentSchema = new Schema<IConsent>(
+  {
+    accepted: { type: Boolean, required: true },
+    isMinorGuardianConfirmed: { type: Boolean, default: false },
+    acceptedAt: { type: Date, required: true, default: Date.now },
+    policyVersion: { type: String, required: true, default: '1.0' },
+  },
+  { _id: false }
+);
+
+const UserSchema = new Schema<IUser>(
+  {
+    displayName: {
+      type: String,
+      trim: true,
+      maxlength: 80,
+    },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxlength: 120,
+    },
+    municipality: {
+      type: String,
+      trim: true,
+      maxlength: 80,
+    },
+    interests: {
+      type: [String],
+      default: [],
+    },
+    skills: {
+      type: [String],
+      default: [],
+    },
+    participationPreferences: {
+      type: [String],
+      default: [],
+    },
+    publicReference: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true,
+      uppercase: true,
+      trim: true,
+    },
+    consent: {
+      type: ConsentSchema,
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+UserSchema.index({ createdAt: -1 });
+
+export const User = mongoose.models.User || mongoose.model<IUser>('User', UserSchema);
