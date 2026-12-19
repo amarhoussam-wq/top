@@ -4,11 +4,11 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  CheckCircle2,
   Download,
   Edit3,
-  Info,
+  Loader2,
   RotateCcw,
-  Save,
   Share2,
   ShieldAlert,
   Sparkles,
@@ -44,12 +44,7 @@ export default function OnboardingExperience() {
   const [publicRef, setPublicRef] = useState<string>(generateLocalReference);
   const [createdDate] = useState<string>(() => new Date().toLocaleDateString('en-CA'));
 
-  // Optional profile save state
-  const [displayName, setDisplayName] = useState('');
-  const [email, setEmail] = useState('');
-  const [municipality, setMunicipality] = useState('');
-  const [consentAccepted, setConsentAccepted] = useState(false);
-  const [minorConfirmed, setMinorConfirmed] = useState(false);
+  // Auto-save state (anonymous selections only, no personal info)
   const [savedRef, setSavedRef] = useState<string | null>(null);
   const [saveLoading, setSaveLoading] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -88,9 +83,57 @@ export default function OnboardingExperience() {
     setSavedRef(null);
     setSaveSuccess(null);
     setSaveError(null);
-    setConsentAccepted(false);
-    setMinorConfirmed(false);
+    try {
+      window.localStorage.removeItem('nextid_saved_ref');
+    } catch {
+      // ignore
+    }
     setStep(1);
+  };
+
+  const autoSaveSelections = async () => {
+    setSaveError(null);
+    setSaveSuccess(null);
+    setSaveLoading(true);
+    try {
+      if (savedRef) {
+        const res = await api.updateProfile(savedRef, {
+          interests,
+          skills,
+          participationPreferences: participation,
+        });
+        setPublicRef(res.profile.publicReference);
+        setSaveSuccess(res.profile.publicReference);
+      } else {
+        const res = await api.createProfile({
+          interests,
+          skills,
+          participationPreferences: participation,
+          consent: {
+            accepted: true,
+            isMinorGuardianConfirmed: false,
+            policyVersion: '1.0',
+          },
+        });
+        setSavedRef(res.profile.publicReference);
+        setPublicRef(res.profile.publicReference);
+        try {
+          window.localStorage.setItem('nextid_saved_ref', res.profile.publicReference);
+        } catch {
+          // ignore
+        }
+        setSaveSuccess(res.profile.publicReference);
+      }
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to save selections.');
+    } finally {
+      setSaveLoading(false);
+    }
+  };
+
+  const handleFinishSelections = () => {
+    setStep(5);
+    void autoSaveSelections();
   };
 
   const handleDownloadPng = async () => {
@@ -129,59 +172,6 @@ export default function OnboardingExperience() {
       }
     } catch {
       // User cancelled share dialog
-    }
-  };
-
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaveError(null);
-    setSaveSuccess(null);
-
-    if (!consentAccepted) {
-      setSaveError(t.steps.card.consentLabel);
-      return;
-    }
-
-    setSaveLoading(true);
-    try {
-      if (savedRef) {
-        const res = await api.updateProfile(savedRef, {
-          displayName: displayName || undefined,
-          email: email || undefined,
-          municipality: municipality || undefined,
-          interests,
-          skills,
-          participationPreferences: participation,
-        });
-        setPublicRef(res.profile.publicReference);
-        setSaveSuccess(`${t.steps.card.savedSuccess} ${res.profile.publicReference}`);
-      } else {
-        const res = await api.createProfile({
-          displayName: displayName || undefined,
-          email: email || undefined,
-          municipality: municipality || undefined,
-          interests,
-          skills,
-          participationPreferences: participation,
-          consent: {
-            accepted: true,
-            isMinorGuardianConfirmed: minorConfirmed,
-            policyVersion: '1.0',
-          },
-        });
-        setSavedRef(res.profile.publicReference);
-        setPublicRef(res.profile.publicReference);
-        try {
-          window.localStorage.setItem('nextid_saved_ref', res.profile.publicReference);
-        } catch {
-          // ignore
-        }
-        setSaveSuccess(`${t.steps.card.savedSuccess} ${res.profile.publicReference}`);
-      }
-    } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Failed to save profile.');
-    } finally {
-      setSaveLoading(false);
     }
   };
 
@@ -486,7 +476,7 @@ export default function OnboardingExperience() {
               </button>
               <button
                 type="button"
-                onClick={() => setStep(5)}
+                onClick={handleFinishSelections}
                 className="inline-flex items-center gap-2 rounded-xl bg-next-accent px-6 py-3 text-sm font-bold text-white hover:bg-next-accent-hover"
               >
                 <span>{t.steps.next}</span>
@@ -678,103 +668,33 @@ export default function OnboardingExperience() {
                   {shareMsg}
                 </p>
               )}
+
+              {/* Automatic Save Status (No personal info collected) */}
+              <div className="mt-4 text-center">
+                {saveLoading && (
+                  <div className="inline-flex items-center gap-2 rounded-xl border border-next-border bg-next-card px-4 py-2 text-xs text-next-muted">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-next-accent" />
+                    <span>{t.steps.card.saving}</span>
+                  </div>
+                )}
+
+                {!saveLoading && saveSuccess && (
+                  <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-medium text-emerald-300">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    <span>
+                      {t.steps.card.savedSuccess}{' '}
+                      <strong className="font-mono text-white">{saveSuccess}</strong>
+                    </span>
+                  </div>
+                )}
+
+                {!saveLoading && saveError && (
+                  <div className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs text-red-300">
+                    <span>{saveError}</span>
+                  </div>
+                )}
+              </div>
             </div>
-
-            {/* Optional Profile Save Form */}
-            <form
-              onSubmit={handleSaveProfile}
-              className="mx-auto max-w-2xl rounded-3xl border border-next-border bg-next-card p-6 sm:p-8"
-            >
-              <div className="flex items-start gap-3">
-                <Info className="mt-1 h-5 w-5 shrink-0 text-next-accent" />
-                <div>
-                  <h3 className="text-lg font-bold text-white">
-                    {t.steps.card.saveSectionTitle}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-next-muted">
-                    {t.steps.card.saveSectionDesc}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <input
-                  type="text"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder={t.steps.card.displayName}
-                  maxLength={80}
-                  className="rounded-xl border border-next-border bg-next-bg px-3.5 py-2.5 text-sm text-white placeholder-next-muted focus:border-next-accent focus:outline-none"
-                />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t.steps.card.email}
-                  maxLength={120}
-                  className="rounded-xl border border-next-border bg-next-bg px-3.5 py-2.5 text-sm text-white placeholder-next-muted focus:border-next-accent focus:outline-none"
-                />
-                <input
-                  type="text"
-                  value={municipality}
-                  onChange={(e) => setMunicipality(e.target.value)}
-                  placeholder={t.steps.card.municipality}
-                  maxLength={80}
-                  className="rounded-xl border border-next-border bg-next-bg px-3.5 py-2.5 text-sm text-white placeholder-next-muted focus:border-next-accent focus:outline-none"
-                />
-              </div>
-
-              <div className="mt-5 space-y-3 text-xs text-next-muted">
-                <label className="flex cursor-pointer items-start gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={consentAccepted}
-                    onChange={(e) => setConsentAccepted(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-next-border accent-next-accent"
-                  />
-                  <span>{t.steps.card.consentLabel}</span>
-                </label>
-
-                <label className="flex cursor-pointer items-start gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={minorConfirmed}
-                    onChange={(e) => setMinorConfirmed(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-next-border accent-next-accent"
-                  />
-                  <span>{t.steps.card.minorLabel}</span>
-                </label>
-              </div>
-
-              {saveError && (
-                <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300">
-                  {saveError}
-                </div>
-              )}
-
-              {saveSuccess && (
-                <div className="mt-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-300">
-                  {saveSuccess}
-                </div>
-              )}
-
-              <div className="mt-5 flex justify-end">
-                <button
-                  type="submit"
-                  disabled={saveLoading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-next-bg transition-colors hover:bg-white/90 disabled:opacity-60"
-                >
-                  <Save className="h-4 w-4" />
-                  <span>
-                    {saveLoading
-                      ? t.steps.card.saving
-                      : savedRef
-                        ? t.steps.card.updateBtn
-                        : t.steps.card.saveBtn}
-                  </span>
-                </button>
-              </div>
-            </form>
           </div>
         )}
       </div>
