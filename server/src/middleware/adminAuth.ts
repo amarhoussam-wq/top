@@ -1,0 +1,31 @@
+import crypto from 'node:crypto';
+import type { Request, Response, NextFunction } from 'express';
+
+export function requireAdminAuth(req: Request, res: Response, next: NextFunction): void {
+  const configuredPassword = process.env.ADMIN_PASSWORD;
+  if (!configuredPassword) {
+    res.status(503).json({
+      error: 'Admin dashboard is disabled because ADMIN_PASSWORD is not configured on the server.',
+    });
+    return;
+  }
+
+  const headerKey = req.header('x-admin-key');
+  const authHeader = req.header('authorization');
+  const bearerKey = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
+  const provided = headerKey || bearerKey || '';
+
+  const expectedBuf = Buffer.from(configuredPassword, 'utf8');
+  const providedBuf = Buffer.from(provided, 'utf8');
+
+  if (
+    expectedBuf.length === 0 ||
+    providedBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(providedBuf, expectedBuf)
+  ) {
+    res.status(401).json({ error: 'Invalid admin password.' });
+    return;
+  }
+
+  next();
+}

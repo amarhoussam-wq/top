@@ -155,5 +155,6 @@ This repository includes a production `Dockerfile` that builds both the Astro fr
    - `MONGODB_URI` = your MongoDB Atlas connection string
    - `PORT` = `4000`
    - `CORS_ORIGIN` = your Coolify domain (e.g. `https://nextid.yourdomain.com`)
+   - `ADMIN_PASSWORD` = strong password to unlock `/admin` dashboard
 5. Under **Healthcheck**, set path to `/api/health` (optional; returns `200` when MongoDB is connected).
 6. Click **Deploy**.
