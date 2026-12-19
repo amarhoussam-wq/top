@@ -1,17 +1,23 @@
 import 'dotenv/config';
-import { connectDB } from './config/db.js';
+import { connectDB, isDBConnected } from './config/db.js';
 import { createApp } from './app.js';
 
 const PORT = Number(process.env.PORT) || 4000;
 
-async function start() {
+async function tryConnect() {
+  if (isDBConnected()) return;
   try {
     await connectDB();
     console.log('[DB] Connected to MongoDB.');
   } catch (err) {
-    console.error('[DB] Initial connection failed:', err instanceof Error ? err.message : err);
-    console.error('[DB] Server will start in degraded mode until MongoDB is reachable.');
+    console.error('[DB] Connection failed:', err instanceof Error ? err.message : err);
+    console.error('[DB] Retrying in 15 seconds...');
+    setTimeout(tryConnect, 15000);
   }
+}
+
+async function start() {
+  await tryConnect();
 
   const app = createApp();
   app.listen(PORT, () => {
