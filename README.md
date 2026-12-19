@@ -140,3 +140,20 @@ Built under the **NEXT** brand in **El Menia, Algeria**, NEXT ID is a modern, mu
    ```bash
    npm start
    ```
+
+---
+
+## Coolify Deployment (Single-Container Docker)
+
+This repository includes a production `Dockerfile` that builds both the Astro frontend (`dist/`) and the Express API (`server/dist/`) and serves them together on port `4000` (using `/api` automatically on the same domain).
+
+1. In **Coolify**, click **New Resource** -> **Public / Private Repository** and enter:
+   `https://github.com/amarhoussam-wq/top.git` (branch: `main`).
+2. Set **Build Pack** to **Dockerfile**.
+3. Under **Network / Ports**, set **Ports Exposes** to `4000`.
+4. Under **Environment Variables**, add:
+   - `MONGODB_URI` = your MongoDB Atlas connection string
+   - `PORT` = `4000`
+   - `CORS_ORIGIN` = your Coolify domain (e.g. `https://nextid.yourdomain.com`)
+5. Under **Healthcheck**, set path to `/api/health` (optional; returns `200` when MongoDB is connected).
+6. Click **Deploy**.

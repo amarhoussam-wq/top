@@ -1,6 +1,8 @@
 const API_BASE =
   (typeof import.meta !== 'undefined' && import.meta.env?.PUBLIC_API_URL) ||
-  'http://localhost:4000/api';
+  (typeof window !== 'undefined' && window.location.port === '4321'
+    ? 'http://localhost:4000/api'
+    : '/api');
 
 export interface ProfilePayload {
   displayName?: string;
