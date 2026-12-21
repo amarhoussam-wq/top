@@ -97,19 +97,28 @@ export default function AdminDashboard() {
       const saved = window.sessionStorage.getItem('nextid_admin_key');
       if (saved) {
         setAdminKey(saved);
-        fetchAll(saved);
+        void fetchAll(saved);
       }
     } catch {
       // ignore
     }
   }, []);
 
-  const fetchAll = async (key: string) => {
-    setLoading(true);
+  useEffect(() => {
+    if (!adminKey) return;
+    const interval = window.setInterval(() => {
+      void fetchAll(adminKey, true);
+    }, 5000);
+    return () => window.clearInterval(interval);
+  }, [adminKey]);
+
+  const fetchAll = async (key: string, silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/admin/overview`, {
+      const res = await fetch(`${API_BASE}/admin/overview?t=${Date.now()}`, {
         headers: { 'x-admin-key': key },
+        cache: 'no-store',
       });
       const data = await res.json();
       if (!res.ok) {
@@ -133,7 +142,7 @@ export default function AdminDashboard() {
         // ignore
       }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import {
   ArrowLeft,
@@ -54,18 +54,6 @@ export default function OnboardingExperience() {
   const cardRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
   const [shareMsg, setShareMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    try {
-      const existingRef = window.localStorage.getItem('nextid_saved_ref');
-      if (existingRef) {
-        setSavedRef(existingRef);
-        setPublicRef(existingRef);
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
 
   const toggleItem = (
     id: string,

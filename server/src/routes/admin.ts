@@ -9,6 +9,13 @@ import { Submission } from '../models/Submission.js';
 
 const router = Router();
 
+router.use((_req, res, next) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  next();
+});
+
 router.use(requireAdminAuth);
 
 function countItems(docs: Array<Record<string, unknown>>, field: string) {
