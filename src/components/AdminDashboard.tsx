@@ -108,7 +108,7 @@ export default function AdminDashboard() {
     if (!adminKey) return;
     const interval = window.setInterval(() => {
       void fetchAll(adminKey, true);
-    }, 5000);
+    }, 15000);
     return () => window.clearInterval(interval);
   }, [adminKey]);
 
@@ -120,26 +120,38 @@ export default function AdminDashboard() {
         headers: { 'x-admin-key': key },
         cache: 'no-store',
       });
-      const data = await res.json();
+      const text = await res.text();
+      let data: AdminOverview & { error?: string };
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(text || `Request failed with status ${res.status}`);
+      }
       if (!res.ok) {
+        if (res.status === 401) {
+          setOverview(null);
+          setAdminKey(null);
+          try {
+            window.sessionStorage.removeItem('nextid_admin_key');
+          } catch {
+            // ignore
+          }
+        }
         throw new Error(data.error || 'Authentication failed');
       }
       setOverview(data);
 
-      const [oppRes, actRes] = await Promise.all([
-        api.listOpportunities(),
-        api.listActivities(),
-      ]);
-      setOpportunities(oppRes.opportunities);
-      setActivities(actRes.activities);
+      if (!silent) {
+        const [oppRes, actRes] = await Promise.all([
+          api.listOpportunities(),
+          api.listActivities(),
+        ]);
+        setOpportunities(oppRes.opportunities);
+        setActivities(actRes.activities);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load dashboard');
-      setOverview(null);
-      setAdminKey(null);
-      try {
-        window.sessionStorage.removeItem('nextid_admin_key');
-      } catch {
-        // ignore
+      if (!silent) {
+        setError(err instanceof Error ? err.message : 'Failed to load dashboard');
       }
     } finally {
       if (!silent) setLoading(false);

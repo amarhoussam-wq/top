@@ -43,7 +43,11 @@ export const publicWriteLimiter = rateLimit({
 
 export const apiReadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 200,
+  max: 600,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => req.path.startsWith('/admin'),
+  message: {
+    error: 'Too many requests from this IP. Please try again in a few minutes.',
+  },
 });
