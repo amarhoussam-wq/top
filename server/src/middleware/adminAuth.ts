@@ -10,10 +10,19 @@ export function requireAdminAuth(req: Request, res: Response, next: NextFunction
     return;
   }
 
+  const b64Key = req.header('x-admin-key-b64');
   const headerKey = req.header('x-admin-key');
   const authHeader = req.header('authorization');
   const bearerKey = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
-  const provided = headerKey || bearerKey || '';
+
+  let provided = headerKey || bearerKey || '';
+  if (b64Key) {
+    try {
+      provided = Buffer.from(b64Key, 'base64').toString('utf8');
+    } catch {
+      provided = '';
+    }
+  }
 
   const expectedBuf = Buffer.from(configuredPassword, 'utf8');
   const providedBuf = Buffer.from(provided, 'utf8');

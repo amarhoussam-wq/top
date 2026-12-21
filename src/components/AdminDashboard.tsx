@@ -60,6 +60,13 @@ interface AdminOverview {
   }>;
 }
 
+function encodeAdminKey(key: string): Record<string, string> {
+  const bytes = new TextEncoder().encode(key);
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return { 'x-admin-key-b64': btoa(binary) };
+}
+
 export default function AdminDashboard() {
   const [lang] = useLang();
   const t = translations[lang];
@@ -117,7 +124,7 @@ export default function AdminDashboard() {
     setError(null);
     try {
       const res = await fetch(`${API_BASE}/admin/overview?t=${Date.now()}`, {
-        headers: { 'x-admin-key': key },
+        headers: encodeAdminKey(key),
         cache: 'no-store',
       });
       const text = await res.text();
@@ -198,7 +205,7 @@ export default function AdminDashboard() {
     if (!adminKey) return;
     await fetch(`${API_BASE}/admin/submissions/${id}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+      headers: { 'Content-Type': 'application/json', ...encodeAdminKey(adminKey) },
       body: JSON.stringify({ status }),
     });
     await fetchAll(adminKey);
@@ -210,7 +217,7 @@ export default function AdminDashboard() {
     setManageMsg(null);
     const res = await fetch(`${API_BASE}/admin/opportunities`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+      headers: { 'Content-Type': 'application/json', ...encodeAdminKey(adminKey) },
       body: JSON.stringify({
         title: oppTitle,
         description: oppDesc,
@@ -238,7 +245,7 @@ export default function AdminDashboard() {
     if (!adminKey) return;
     await fetch(`${API_BASE}/admin/opportunities/${id}`, {
       method: 'DELETE',
-      headers: { 'x-admin-key': adminKey },
+      headers: encodeAdminKey(adminKey),
     });
     await fetchAll(adminKey);
   };
@@ -249,7 +256,7 @@ export default function AdminDashboard() {
     setManageMsg(null);
     const res = await fetch(`${API_BASE}/admin/activities`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+      headers: { 'Content-Type': 'application/json', ...encodeAdminKey(adminKey) },
       body: JSON.stringify({
         title: actTitle,
         description: actDesc,
@@ -276,7 +283,7 @@ export default function AdminDashboard() {
     if (!adminKey) return;
     await fetch(`${API_BASE}/admin/activities/${id}`, {
       method: 'DELETE',
-      headers: { 'x-admin-key': adminKey },
+      headers: encodeAdminKey(adminKey),
     });
     await fetchAll(adminKey);
   };
