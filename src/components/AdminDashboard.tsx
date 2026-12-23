@@ -45,6 +45,7 @@ interface AdminOverview {
     email?: string;
     phone?: string;
     municipality?: string;
+    cardImage?: string;
     interests: string[];
     skills: string[];
     participationPreferences: string[];
@@ -504,6 +505,16 @@ export default function AdminDashboard() {
                   <div className="flex flex-wrap gap-3 text-xs text-next-muted">
                     {p.email && <span>📧 {p.email}</span>}
                     {p.phone && <span dir="ltr">📞 {p.phone}</span>}
+                  </div>
+                )}
+                {p.cardImage && (
+                  <div className="pt-1">
+                    <img
+                      src={p.cardImage}
+                      alt={p.publicReference}
+                      className="max-h-36 rounded-xl border border-next-border object-contain"
+                      loading="lazy"
+                    />
                   </div>
                 )}
                 <div className="flex flex-wrap gap-1.5">

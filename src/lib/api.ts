@@ -9,6 +9,7 @@ export interface ProfilePayload {
   email?: string;
   phone?: string;
   municipality?: string;
+  cardImage?: string;
   interests: string[];
   skills: string[];
   participationPreferences: string[];

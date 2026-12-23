@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   CheckCircle2,
+  ImagePlus,
   Loader2,
   Mail,
   MapPin,
@@ -8,6 +9,7 @@ import {
   ShieldCheck,
   Sparkles,
   User,
+  X,
 } from 'lucide-react';
 import { useLang } from '@/lib/language';
 import { api } from '@/lib/api';
@@ -29,6 +31,10 @@ const copy = {
     phonePlaceholder: '05XX XX XX XX',
     municipalityLabel: 'البلدية (اختياري)',
     municipalityPlaceholder: 'المنيعة، حاسي الفحل...',
+    cardLabel: 'رفع صورة البطاقة (بطاقة مشاركة / طالب / جمعية — ليست بطاقة الهوية الوطنية)',
+    cardHint: 'PNG أو JPG أو WEBP — الحد الأقصى 1 ميغابايت (اختياري)',
+    cardTooLarge: 'حجم الصورة كبير جداً (الحد الأقصى 1 ميغابايت).',
+    cardInvalidType: 'يرجى اختيار صورة بصيغة PNG أو JPG أو WEBP فقط.',
     consentLabel:
       'أوافق صراحةً على حفظ بيانات التواصل الخاصة بي للتواصل بخصوص المبادرات والأنشطة الشبابية، وأفهم أنه يمكنني حذف ملفي في أي وقت عبر صفحة الخصوصية.',
     minorLabel:
@@ -61,6 +67,10 @@ const copy = {
     phonePlaceholder: '05XX XX XX XX',
     municipalityLabel: 'Commune (optionnel)',
     municipalityPlaceholder: 'El Menéa, Hassi El Fehal...',
+    cardLabel: 'Joindre une carte ou image (carte membre / étudiant — pas de pièce d’identité)',
+    cardHint: 'PNG, JPG ou WEBP — max 1 Mo (optionnel)',
+    cardTooLarge: 'L’image dépasse la taille maximale de 1 Mo.',
+    cardInvalidType: 'Veuillez sélectionner une image PNG, JPG ou WEBP.',
     consentLabel:
       'J’accepte explicitement l’enregistrement de mes coordonnées pour être informé des activités jeunesse, et je peux supprimer mon profil à tout moment.',
     minorLabel:
@@ -93,6 +103,10 @@ const copy = {
     phonePlaceholder: '05XX XX XX XX',
     municipalityLabel: 'Municipality (optional)',
     municipalityPlaceholder: 'El Menia, Hassi El Fehal...',
+    cardLabel: 'Attach Card or Image (membership / student card — not national ID)',
+    cardHint: 'PNG, JPG or WEBP — max 1 MB (optional)',
+    cardTooLarge: 'Image size exceeds the 1 MB limit.',
+    cardInvalidType: 'Please select a PNG, JPG, or WEBP image only.',
     consentLabel:
       'I explicitly consent to saving my contact details for youth initiatives and updates, and I understand I can delete my profile at any time.',
     minorLabel:
@@ -119,12 +133,39 @@ export default function CommunitySignup() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [municipality, setMunicipality] = useState('');
+  const [cardImage, setCardImage] = useState<string | null>(null);
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [minorConfirmed, setMinorConfirmed] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedRef, setSavedRef] = useState<string | null>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setError(c.cardInvalidType);
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 1_000_000) {
+      setError(c.cardTooLarge);
+      e.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCardImage(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,6 +188,7 @@ export default function CommunitySignup() {
         email: email.trim() || undefined,
         phone: phone.trim() || undefined,
         municipality: municipality.trim() || undefined,
+        cardImage: cardImage || undefined,
         interests: [],
         skills: [],
         participationPreferences: [],
@@ -161,6 +203,7 @@ export default function CommunitySignup() {
       setEmail('');
       setPhone('');
       setMunicipality('');
+      setCardImage(null);
       setConsentAccepted(false);
       setMinorConfirmed(false);
     } catch (err) {
@@ -298,6 +341,40 @@ export default function CommunitySignup() {
                     />
                   </div>
                 </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-next-muted">
+                  {c.cardLabel}
+                </label>
+                {cardImage ? (
+                  <div className="relative inline-block overflow-hidden rounded-2xl border border-next-border bg-next-bg p-2">
+                    <img
+                      src={cardImage}
+                      alt="Card preview"
+                      className="max-h-40 rounded-xl object-contain"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCardImage(null)}
+                      className="absolute right-3 top-3 rounded-full bg-black/75 p-1 text-white hover:bg-next-accent"
+                      aria-label="Remove image"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-next-border bg-next-bg/60 p-5 text-center transition-colors hover:border-next-accent/60">
+                    <ImagePlus className="h-6 w-6 text-next-accent" />
+                    <span className="text-xs font-medium text-white">{c.cardHint}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                )}
               </div>
 
               <div className="space-y-2.5 pt-2 text-xs text-next-muted">

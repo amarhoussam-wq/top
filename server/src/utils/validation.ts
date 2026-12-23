@@ -58,6 +58,13 @@ export const createProfileSchema = z.object({
     .or(z.literal(''))
     .transform((val) => (val === '' ? undefined : val)),
   municipality: optionalTrimmedString(80),
+  cardImage: z
+    .string()
+    .regex(/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/, 'Invalid image format')
+    .max(1_500_000, 'Image size is too large (max 1 MB)')
+    .optional()
+    .or(z.literal(''))
+    .transform((val) => (val === '' ? undefined : val)),
   interests: z.array(z.enum(ALLOWED_INTERESTS)).max(9).default([]),
   skills: z.array(z.enum(ALLOWED_SKILLS)).max(8).default([]),
   participationPreferences: z.array(z.enum(ALLOWED_PARTICIPATION)).max(6).default([]),
@@ -89,6 +96,13 @@ export const updateProfileSchema = z
       .or(z.literal(''))
       .transform((val) => (val === '' ? undefined : val)),
     municipality: optionalTrimmedString(80),
+  cardImage: z
+    .string()
+    .regex(/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/, 'Invalid image format')
+    .max(1_500_000, 'Image size is too large (max 1 MB)')
+    .optional()
+    .or(z.literal(''))
+    .transform((val) => (val === '' ? undefined : val)),
     interests: z.array(z.enum(ALLOWED_INTERESTS)).max(9).optional(),
     skills: z.array(z.enum(ALLOWED_SKILLS)).max(8).optional(),
     participationPreferences: z.array(z.enum(ALLOWED_PARTICIPATION)).max(6).optional(),
