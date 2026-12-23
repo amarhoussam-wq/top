@@ -40,7 +40,7 @@ router.get('/overview', async (_req, res, next) => {
   try {
     const [profiles, opportunitiesCount, activitiesCount, submissions] = await Promise.all([
       User.find()
-        .select('publicReference displayName email phone municipality cardImage cardBackImage interests skills participationPreferences createdAt')
+        .select('publicReference displayName email phone municipality educationLevel cardImage cardBackImage interests skills participationPreferences createdAt')
         .sort({ createdAt: -1 })
         .limit(200)
         .lean(),
@@ -50,11 +50,15 @@ router.get('/overview', async (_req, res, next) => {
     ]);
 
     const municipalityCounts: Record<string, number> = {};
+    const educationCounts: Record<string, number> = {};
     for (const p of profiles) {
       const m = typeof p.municipality === 'string' && p.municipality.trim()
         ? p.municipality.trim()
         : 'غير محدد';
       municipalityCounts[m] = (municipalityCounts[m] || 0) + 1;
+      if (typeof p.educationLevel === 'string' && p.educationLevel) {
+        educationCounts[p.educationLevel] = (educationCounts[p.educationLevel] || 0) + 1;
+      }
     }
 
     res.json({
@@ -68,6 +72,9 @@ router.get('/overview', async (_req, res, next) => {
         interests: countItems(profiles, 'interests'),
         skills: countItems(profiles, 'skills'),
         participation: countItems(profiles, 'participationPreferences'),
+        educationLevels: Object.entries(educationCounts)
+          .map(([key, count]) => ({ key, count }))
+          .sort((a, b) => b.count - a.count),
         municipalities: Object.entries(municipalityCounts)
           .map(([key, count]) => ({ key, count }))
           .sort((a, b) => b.count - a.count),

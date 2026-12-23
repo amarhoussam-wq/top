@@ -36,6 +36,7 @@ interface AdminOverview {
     interests: CountItem[];
     skills: CountItem[];
     participation: CountItem[];
+    educationLevels?: CountItem[];
     municipalities: CountItem[];
   };
   profiles: Array<{
@@ -45,6 +46,7 @@ interface AdminOverview {
     email?: string;
     phone?: string;
     municipality?: string;
+    educationLevel?: string;
     cardImage?: string;
     cardBackImage?: string;
     interests: string[];
@@ -201,6 +203,16 @@ export default function AdminDashboard() {
 
   const labelParticipation = (id: string) =>
     t.steps.participation.items[id as keyof typeof t.steps.participation.items]?.title || id;
+
+  const labelEducation = (id: string) => {
+    const map: Record<string, string> = {
+      primary: 'ابتدائي',
+      middle: 'متوسط',
+      high: 'ثانوي',
+      university: 'جامعي',
+    };
+    return map[id] || id;
+  };
 
   const handleSubmissionStatus = async (
     id: string,
@@ -471,6 +483,11 @@ export default function AdminDashboard() {
             overview.analytics.participation,
             labelParticipation
           )}
+          {renderBarList(
+            'المستوى الدراسي',
+            overview.analytics.educationLevels || [],
+            labelEducation
+          )}
           {renderBarList('توزيع البلديات', overview.analytics.municipalities, (k) => k)}
         </div>
       )}
@@ -499,6 +516,11 @@ export default function AdminDashboard() {
                   {p.municipality && (
                     <span className="text-xs font-normal text-next-muted">
                       • {p.municipality}
+                    </span>
+                  )}
+                  {p.educationLevel && (
+                    <span className="ms-2 inline-block rounded-md bg-next-accent/15 px-2 py-0.5 text-[11px] font-semibold text-next-accent">
+                      {labelEducation(p.educationLevel)}
                     </span>
                   )}
                 </div>

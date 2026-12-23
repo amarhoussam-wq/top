@@ -12,6 +12,7 @@ function formatPublicProfile(user: {
   email?: string;
   phone?: string;
   municipality?: string;
+  educationLevel?: string;
   interests: string[];
   skills: string[];
   participationPreferences: string[];
@@ -25,6 +26,7 @@ function formatPublicProfile(user: {
     email: user.email ?? null,
     phone: user.phone ?? null,
     municipality: user.municipality ?? null,
+    educationLevel: user.educationLevel ?? null,
     interests: user.interests,
     skills: user.skills,
     participationPreferences: user.participationPreferences,

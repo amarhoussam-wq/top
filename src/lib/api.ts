@@ -9,6 +9,7 @@ export interface ProfilePayload {
   email?: string;
   phone?: string;
   municipality?: string;
+  educationLevel?: 'primary' | 'middle' | 'high' | 'university';
   cardImage?: string;
   cardBackImage?: string;
   interests: string[];
@@ -27,6 +28,7 @@ export interface PublicProfile {
   email: string | null;
   phone: string | null;
   municipality: string | null;
+  educationLevel: string | null;
   interests: string[];
   skills: string[];
   participationPreferences: string[];

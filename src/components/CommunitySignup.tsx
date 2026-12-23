@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   CheckCircle2,
+  GraduationCap,
   ImagePlus,
   Loader2,
   Mail,
@@ -30,6 +31,13 @@ const copy = {
     phonePlaceholder: '05XX XX XX XX',
     municipalityLabel: 'البلدية (اختياري)',
     municipalityPlaceholder: 'المنيعة، حاسي الفحل...',
+    educationLabel: 'المستوى الدراسي',
+    educationLevels: {
+      primary: 'ابتدائي',
+      middle: 'متوسط',
+      high: 'ثانوي',
+      university: 'جامعي',
+    },
     cardFrontLabel: 'رفع صورة البطاقة (من الأمام)',
     cardBackLabel: 'رفع صورة البطاقة (من الخلف)',
     cardHint: 'PNG أو JPG أو WEBP — الحد الأقصى 1 ميغابايت (اختياري)',
@@ -67,6 +75,13 @@ const copy = {
     phonePlaceholder: '05XX XX XX XX',
     municipalityLabel: 'Commune (optionnel)',
     municipalityPlaceholder: 'El Menéa, Hassi El Fehal...',
+    educationLabel: 'Niveau scolaire / universitaire',
+    educationLevels: {
+      primary: 'Primaire',
+      middle: 'Moyen (CEM)',
+      high: 'Secondaire (Lycée)',
+      university: 'Universitaire',
+    },
     cardFrontLabel: 'Carte (Recto / Face avant)',
     cardBackLabel: 'Carte (Verso / Face arrière)',
     cardHint: 'PNG, JPG ou WEBP — max 1 Mo (optionnel)',
@@ -104,6 +119,13 @@ const copy = {
     phonePlaceholder: '05XX XX XX XX',
     municipalityLabel: 'Municipality (optional)',
     municipalityPlaceholder: 'El Menia, Hassi El Fehal...',
+    educationLabel: 'Education Level',
+    educationLevels: {
+      primary: 'Primary',
+      middle: 'Middle School',
+      high: 'High School',
+      university: 'University',
+    },
     cardFrontLabel: 'Card Image (Front)',
     cardBackLabel: 'Card Image (Back)',
     cardHint: 'PNG, JPG or WEBP — max 1 MB (optional)',
@@ -135,6 +157,9 @@ export default function CommunitySignup() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [municipality, setMunicipality] = useState('');
+  const [educationLevel, setEducationLevel] = useState<
+    'primary' | 'middle' | 'high' | 'university' | ''
+  >('');
   const [cardImage, setCardImage] = useState<string | null>(null);
   const [cardBackImage, setCardBackImage] = useState<string | null>(null);
   const [consentAccepted, setConsentAccepted] = useState(false);
@@ -194,6 +219,7 @@ export default function CommunitySignup() {
         email: email.trim() || undefined,
         phone: phone.trim() || undefined,
         municipality: municipality.trim() || undefined,
+        educationLevel: educationLevel || undefined,
         cardImage: cardImage || undefined,
         cardBackImage: cardBackImage || undefined,
         interests: [],
@@ -210,6 +236,7 @@ export default function CommunitySignup() {
       setEmail('');
       setPhone('');
       setMunicipality('');
+      setEducationLevel('');
       setCardImage(null);
       setCardBackImage(null);
       setConsentAccepted(false);
@@ -348,6 +375,32 @@ export default function CommunitySignup() {
                       className="w-full rounded-xl border border-next-border bg-next-bg py-3 text-sm text-white placeholder-next-muted focus:border-next-accent focus:outline-none ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4"
                     />
                   </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 flex items-center gap-1.5 text-xs font-medium text-next-muted">
+                  <GraduationCap className="h-4 w-4 text-next-accent" />
+                  <span>{c.educationLabel}</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {(['primary', 'middle', 'high', 'university'] as const).map((lvl) => {
+                    const active = educationLevel === lvl;
+                    return (
+                      <button
+                        key={lvl}
+                        type="button"
+                        onClick={() => setEducationLevel(active ? '' : lvl)}
+                        className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-all sm:text-sm ${
+                          active
+                            ? 'border-next-accent bg-next-accent text-white shadow-lg shadow-next-accent/20'
+                            : 'border-next-border bg-next-bg text-next-muted hover:border-white/25 hover:text-white'
+                        }`}
+                      >
+                        {c.educationLevels[lvl]}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

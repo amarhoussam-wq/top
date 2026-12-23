@@ -12,6 +12,7 @@ export interface IUser extends Document {
   email?: string;
   phone?: string;
   municipality?: string;
+  educationLevel?: 'primary' | 'middle' | 'high' | 'university';
   cardImage?: string;
   cardBackImage?: string;
   interests: string[];
@@ -55,6 +56,10 @@ const UserSchema = new Schema<IUser>(
       type: String,
       trim: true,
       maxlength: 80,
+    },
+    educationLevel: {
+      type: String,
+      enum: ['primary', 'middle', 'high', 'university'],
     },
     cardImage: {
       type: String,
