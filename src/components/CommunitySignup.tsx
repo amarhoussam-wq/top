@@ -22,15 +22,16 @@ const copy = {
       'اترك اسمك ووسيلة التواصل للمشاركة في الدورات، الورشات، والمبادرات المحلية في ولاية المنيعة — بكل خصوصية وأمان دون أي وثائق هوية.',
     taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
     taglineAr: 'أفكارك تصنع الفرق.',
-    nameLabel: 'الاسم الكامل أو المستعار (اختياري)',
-    namePlaceholder: 'مثال: أحمد بن علي',
+    nameLabel: 'الاسم الكامل بالفرنسية (اختياري)',
+    namePlaceholder: 'مثال: Ahmed Benali',
     emailLabel: 'البريد الإلكتروني',
     emailPlaceholder: 'name@example.com',
     phoneLabel: 'رقم الهاتف',
     phonePlaceholder: '05XX XX XX XX',
     municipalityLabel: 'البلدية (اختياري)',
     municipalityPlaceholder: 'المنيعة، حاسي الفحل...',
-    cardLabel: 'رفع صورة البطاقة',
+    cardFrontLabel: 'رفع صورة البطاقة (من الأمام)',
+    cardBackLabel: 'رفع صورة البطاقة (من الخلف)',
     cardHint: 'PNG أو JPG أو WEBP — الحد الأقصى 1 ميغابايت (اختياري)',
     cardTooLarge: 'حجم الصورة كبير جداً (الحد الأقصى 1 ميغابايت).',
     cardInvalidType: 'يرجى اختيار صورة بصيغة PNG أو JPG أو WEBP فقط.',
@@ -58,7 +59,7 @@ const copy = {
       'Laissez vos coordonnées pour rejoindre les formations, ateliers et initiatives locales à El Menéa — en toute sécurité et sans aucun document d’identité.',
     taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
     taglineAr: 'أفكارك تصنع الفرق.',
-    nameLabel: 'Nom complet ou pseudonyme (optionnel)',
+    nameLabel: 'Nom complet en français (optionnel)',
     namePlaceholder: 'Ex : Ahmed Benali',
     emailLabel: 'Adresse e-mail',
     emailPlaceholder: 'nom@exemple.com',
@@ -66,7 +67,8 @@ const copy = {
     phonePlaceholder: '05XX XX XX XX',
     municipalityLabel: 'Commune (optionnel)',
     municipalityPlaceholder: 'El Menéa, Hassi El Fehal...',
-    cardLabel: 'Joindre une carte ou image',
+    cardFrontLabel: 'Carte (Recto / Face avant)',
+    cardBackLabel: 'Carte (Verso / Face arrière)',
     cardHint: 'PNG, JPG ou WEBP — max 1 Mo (optionnel)',
     cardTooLarge: 'L’image dépasse la taille maximale de 1 Mo.',
     cardInvalidType: 'Veuillez sélectionner une image PNG, JPG ou WEBP.',
@@ -94,7 +96,7 @@ const copy = {
       'Share your contact details to stay updated on training, workshops, and local youth initiatives in El Menia — safely and without any official ID documents.',
     taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
     taglineAr: 'أفكارك تصنع الفرق.',
-    nameLabel: 'Full Name or Display Name (optional)',
+    nameLabel: 'Full Name in French (optional)',
     namePlaceholder: 'e.g. Ahmed Benali',
     emailLabel: 'Email Address',
     emailPlaceholder: 'name@example.com',
@@ -102,7 +104,8 @@ const copy = {
     phonePlaceholder: '05XX XX XX XX',
     municipalityLabel: 'Municipality (optional)',
     municipalityPlaceholder: 'El Menia, Hassi El Fehal...',
-    cardLabel: 'Attach Card or Image',
+    cardFrontLabel: 'Card Image (Front)',
+    cardBackLabel: 'Card Image (Back)',
     cardHint: 'PNG, JPG or WEBP — max 1 MB (optional)',
     cardTooLarge: 'Image size exceeds the 1 MB limit.',
     cardInvalidType: 'Please select a PNG, JPG, or WEBP image only.',
@@ -133,6 +136,7 @@ export default function CommunitySignup() {
   const [phone, setPhone] = useState('');
   const [municipality, setMunicipality] = useState('');
   const [cardImage, setCardImage] = useState<string | null>(null);
+  const [cardBackImage, setCardBackImage] = useState<string | null>(null);
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [minorConfirmed, setMinorConfirmed] = useState(false);
 
@@ -140,7 +144,10 @@ export default function CommunitySignup() {
   const [error, setError] = useState<string | null>(null);
   const [savedRef, setSavedRef] = useState<string | null>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setter: React.Dispatch<React.SetStateAction<string | null>>
+  ) => {
     setError(null);
     const file = e.target.files?.[0];
     if (!file) return;
@@ -160,7 +167,7 @@ export default function CommunitySignup() {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setCardImage(reader.result);
+        setter(reader.result);
       }
     };
     reader.readAsDataURL(file);
@@ -188,6 +195,7 @@ export default function CommunitySignup() {
         phone: phone.trim() || undefined,
         municipality: municipality.trim() || undefined,
         cardImage: cardImage || undefined,
+        cardBackImage: cardBackImage || undefined,
         interests: [],
         skills: [],
         participationPreferences: [],
@@ -203,6 +211,7 @@ export default function CommunitySignup() {
       setPhone('');
       setMunicipality('');
       setCardImage(null);
+      setCardBackImage(null);
       setConsentAccepted(false);
       setMinorConfirmed(false);
     } catch (err) {
@@ -342,38 +351,74 @@ export default function CommunitySignup() {
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-next-muted">
-                  {c.cardLabel}
-                </label>
-                {cardImage ? (
-                  <div className="relative inline-block overflow-hidden rounded-2xl border border-next-border bg-next-bg p-2">
-                    <img
-                      src={cardImage}
-                      alt="Card preview"
-                      className="max-h-40 rounded-xl object-contain"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setCardImage(null)}
-                      className="absolute right-3 top-3 rounded-full bg-black/75 p-1 text-white hover:bg-next-accent"
-                      aria-label="Remove image"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                ) : (
-                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-next-border bg-next-bg/60 p-5 text-center transition-colors hover:border-next-accent/60">
-                    <ImagePlus className="h-6 w-6 text-next-accent" />
-                    <span className="text-xs font-medium text-white">{c.cardHint}</span>
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={handleFileChange}
-                      className="hidden"
-                    />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-next-muted">
+                    {c.cardFrontLabel}
                   </label>
-                )}
+                  {cardImage ? (
+                    <div className="relative inline-block w-full overflow-hidden rounded-2xl border border-next-border bg-next-bg p-2 text-center">
+                      <img
+                        src={cardImage}
+                        alt="Front card preview"
+                        className="mx-auto max-h-40 rounded-xl object-contain"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setCardImage(null)}
+                        className="absolute right-3 top-3 rounded-full bg-black/75 p-1 text-white hover:bg-next-accent"
+                        aria-label="Remove front image"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-next-border bg-next-bg/60 p-5 text-center transition-colors hover:border-next-accent/60">
+                      <ImagePlus className="h-6 w-6 text-next-accent" />
+                      <span className="text-xs font-medium text-white">{c.cardHint}</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(e) => handleFileChange(e, setCardImage)}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-next-muted">
+                    {c.cardBackLabel}
+                  </label>
+                  {cardBackImage ? (
+                    <div className="relative inline-block w-full overflow-hidden rounded-2xl border border-next-border bg-next-bg p-2 text-center">
+                      <img
+                        src={cardBackImage}
+                        alt="Back card preview"
+                        className="mx-auto max-h-40 rounded-xl object-contain"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setCardBackImage(null)}
+                        className="absolute right-3 top-3 rounded-full bg-black/75 p-1 text-white hover:bg-next-accent"
+                        aria-label="Remove back image"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-next-border bg-next-bg/60 p-5 text-center transition-colors hover:border-next-accent/60">
+                      <ImagePlus className="h-6 w-6 text-next-accent" />
+                      <span className="text-xs font-medium text-white">{c.cardHint}</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(e) => handleFileChange(e, setCardBackImage)}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+                </div>
               </div>
 
               <div className="space-y-2.5 pt-2 text-xs text-next-muted">

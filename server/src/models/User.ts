@@ -13,6 +13,7 @@ export interface IUser extends Document {
   phone?: string;
   municipality?: string;
   cardImage?: string;
+  cardBackImage?: string;
   interests: string[];
   skills: string[];
   participationPreferences: string[];
@@ -56,6 +57,10 @@ const UserSchema = new Schema<IUser>(
       maxlength: 80,
     },
     cardImage: {
+      type: String,
+      maxlength: 1500000,
+    },
+    cardBackImage: {
       type: String,
       maxlength: 1500000,
     },

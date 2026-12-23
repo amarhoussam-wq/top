@@ -40,7 +40,7 @@ router.get('/overview', async (_req, res, next) => {
   try {
     const [profiles, opportunitiesCount, activitiesCount, submissions] = await Promise.all([
       User.find()
-        .select('publicReference displayName email phone municipality cardImage interests skills participationPreferences createdAt')
+        .select('publicReference displayName email phone municipality cardImage cardBackImage interests skills participationPreferences createdAt')
         .sort({ createdAt: -1 })
         .limit(200)
         .lean(),

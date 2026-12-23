@@ -42,7 +42,7 @@ export function createApp() {
     );
   }
 
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '4mb' }));
   app.use(sanitizeInput);
   app.use('/api', apiReadLimiter);
 

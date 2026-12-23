@@ -46,6 +46,7 @@ interface AdminOverview {
     phone?: string;
     municipality?: string;
     cardImage?: string;
+    cardBackImage?: string;
     interests: string[];
     skills: string[];
     participationPreferences: string[];
@@ -507,14 +508,30 @@ export default function AdminDashboard() {
                     {p.phone && <span dir="ltr">📞 {p.phone}</span>}
                   </div>
                 )}
-                {p.cardImage && (
-                  <div className="pt-1">
-                    <img
-                      src={p.cardImage}
-                      alt={p.publicReference}
-                      className="max-h-36 rounded-xl border border-next-border object-contain"
-                      loading="lazy"
-                    />
+                {(p.cardImage || p.cardBackImage) && (
+                  <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
+                    {p.cardImage && (
+                      <div>
+                        <span className="mb-1 block text-[10px] text-next-muted">الأمام</span>
+                        <img
+                          src={p.cardImage}
+                          alt={`${p.publicReference} front`}
+                          className="max-h-36 rounded-xl border border-next-border object-contain"
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
+                    {p.cardBackImage && (
+                      <div>
+                        <span className="mb-1 block text-[10px] text-next-muted">الخلف</span>
+                        <img
+                          src={p.cardBackImage}
+                          alt={`${p.publicReference} back`}
+                          className="max-h-36 rounded-xl border border-next-border object-contain"
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
                   </div>
                 )}
                 <div className="flex flex-wrap gap-1.5">

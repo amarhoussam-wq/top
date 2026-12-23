@@ -10,6 +10,7 @@ export interface ProfilePayload {
   phone?: string;
   municipality?: string;
   cardImage?: string;
+  cardBackImage?: string;
   interests: string[];
   skills: string[];
   participationPreferences: string[];
