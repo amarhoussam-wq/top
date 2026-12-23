@@ -268,10 +268,6 @@ export default function CommunitySignup() {
               {c.headline}
             </p>
 
-            <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-next-muted">
-              {c.subtitle}
-            </p>
-
             <div className="mt-4 flex flex-col items-center justify-center gap-0.5 text-[11px] tracking-widest text-next-muted">
               <span>{c.taglineEn}</span>
               <span className="text-xs font-semibold text-white/90">{c.taglineAr}</span>
