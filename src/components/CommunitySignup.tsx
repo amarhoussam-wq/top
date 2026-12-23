@@ -199,7 +199,39 @@ export default function CommunitySignup() {
   const [missingFields, setMissingFields] = useState<string[]>([]);
   const [savedRef, setSavedRef] = useState<string | null>(null);
 
-  const handleFileChange = (
+  const compressImageToDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error(c.cardInvalidType));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error(c.cardInvalidType));
+        img.onload = () => {
+          const maxDim = 1280;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(String(reader.result));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.82);
+          resolve(compressed);
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+  const handleFileChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
     setter: React.Dispatch<React.SetStateAction<string | null>>
   ) => {
@@ -214,19 +246,18 @@ export default function CommunitySignup() {
       return;
     }
 
-    if (file.size > 1_000_000) {
-      setError(c.cardTooLarge);
-      e.target.value = '';
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setter(reader.result);
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      if (dataUrl.length > 1_450_000) {
+        setError(c.cardTooLarge);
+        e.target.value = '';
+        return;
       }
-    };
-    reader.readAsDataURL(file);
+      setter(dataUrl);
+    } catch {
+      setError(c.cardInvalidType);
+      e.target.value = '';
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
