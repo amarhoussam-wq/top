@@ -11,6 +11,8 @@ import {
   RefreshCw,
   Trash2,
   Users,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import { translations } from '@/i18n/translations';
 import { useLang } from '@/lib/language';
@@ -91,6 +93,7 @@ export default function AdminDashboard() {
     'analytics' | 'profiles' | 'submissions' | 'manage'
   >('profiles');
   const [profileFilter, setProfileFilter] = useState<'all' | 'pending' | 'registered'>('all');
+  const [zoomedImage, setZoomedImage] = useState<{ src: string; label: string } | null>(null);
 
   // New Opportunity form
   const [oppTitle, setOppTitle] = useState('');
@@ -622,24 +625,52 @@ export default function AdminDashboard() {
                       <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
                         {p.cardImage && (
                           <div>
-                            <span className="mb-1 block text-[10px] text-next-muted">الأمام</span>
-                            <img
-                              src={p.cardImage}
-                              alt={`${p.publicReference} front`}
-                              className="max-h-36 rounded-xl border border-next-border object-contain"
-                              loading="lazy"
-                            />
+                            <span className="mb-1 block text-[10px] text-next-muted">الأمام (اضغط للتكبير)</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setZoomedImage({
+                                  src: p.cardImage!,
+                                  label: `${p.displayName || p.publicReference} — الأمام`,
+                                })
+                              }
+                              className="group relative block w-full overflow-hidden rounded-xl border border-next-border bg-next-bg text-start transition-colors hover:border-next-accent"
+                            >
+                              <img
+                                src={p.cardImage}
+                                alt={`${p.publicReference} front`}
+                                className="max-h-36 w-full object-contain"
+                                loading="lazy"
+                              />
+                              <span className="absolute bottom-2 left-2 rounded-lg bg-black/70 p-1 text-white opacity-80 transition-opacity group-hover:opacity-100">
+                                <ZoomIn className="h-3.5 w-3.5" />
+                              </span>
+                            </button>
                           </div>
                         )}
                         {p.cardBackImage && (
                           <div>
-                            <span className="mb-1 block text-[10px] text-next-muted">الخلف</span>
-                            <img
-                              src={p.cardBackImage}
-                              alt={`${p.publicReference} back`}
-                              className="max-h-36 rounded-xl border border-next-border object-contain"
-                              loading="lazy"
-                            />
+                            <span className="mb-1 block text-[10px] text-next-muted">الخلف (اضغط للتكبير)</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setZoomedImage({
+                                  src: p.cardBackImage!,
+                                  label: `${p.displayName || p.publicReference} — الخلف`,
+                                })
+                              }
+                              className="group relative block w-full overflow-hidden rounded-xl border border-next-border bg-next-bg text-start transition-colors hover:border-next-accent"
+                            >
+                              <img
+                                src={p.cardBackImage}
+                                alt={`${p.publicReference} back`}
+                                className="max-h-36 w-full object-contain"
+                                loading="lazy"
+                              />
+                              <span className="absolute bottom-2 left-2 rounded-lg bg-black/70 p-1 text-white opacity-80 transition-opacity group-hover:opacity-100">
+                                <ZoomIn className="h-3.5 w-3.5" />
+                              </span>
+                            </button>
                           </div>
                         )}
                       </div>
@@ -907,6 +938,42 @@ export default function AdminDashboard() {
                   </button>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Image Zoom Modal */}
+      {zoomedImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setZoomedImage(null)}
+        >
+          <div
+            className="relative max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-3xl border border-white/15 bg-next-card p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <span className="truncate text-sm font-bold text-white">
+                {zoomedImage.label}
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoomedImage(null)}
+                className="rounded-xl border border-next-border bg-next-secondary p-2 text-white hover:bg-next-accent"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="max-h-[80vh] overflow-auto rounded-2xl bg-next-bg p-2 text-center">
+              <img
+                src={zoomedImage.src}
+                alt={zoomedImage.label}
+                className="mx-auto max-h-[76vh] w-auto rounded-xl object-contain"
+              />
             </div>
           </div>
         </div>
