@@ -19,7 +19,7 @@ const copy = {
   ar: {
     badge: 'منصة الشباب الرقمية — المنيعة',
     title: 'NEXT ID',
-    headline: 'سجّل للتواصل والمشاركة في مبادراتنا الشبابية',
+    headline: 'سجل لدعم ترشح الشاب عمر حسام',
     subtitle:
       'اترك اسمك ووسيلة التواصل للمشاركة في الدورات، الورشات، والمبادرات المحلية في ولاية المنيعة — بكل خصوصية وأمان دون أي وثائق هوية.',
     taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
@@ -73,7 +73,7 @@ const copy = {
   fr: {
     badge: 'Plateforme Jeunesse Numérique — El Menéa',
     title: 'NEXT ID',
-    headline: 'Inscrivez-vous pour participer à nos initiatives jeunesse',
+    headline: 'Inscrivez-vous pour soutenir la candidature du jeune Amar Houssam',
     subtitle:
       'Laissez vos coordonnées pour rejoindre les formations, ateliers et initiatives locales à El Menéa — en toute sécurité et sans aucun document d’identité.',
     taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
@@ -127,7 +127,7 @@ const copy = {
   en: {
     badge: 'Digital Youth Platform — El Menia',
     title: 'NEXT ID',
-    headline: 'Sign Up to Join Our Youth Initiatives',
+    headline: 'Register to Support the Candidacy of Amar Houssam',
     subtitle:
       'Share your contact details to stay updated on training, workshops, and local youth initiatives in El Menia — safely and without any official ID documents.',
     taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
