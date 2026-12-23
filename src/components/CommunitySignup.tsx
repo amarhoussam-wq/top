@@ -162,8 +162,6 @@ export default function CommunitySignup() {
   >('');
   const [cardImage, setCardImage] = useState<string | null>(null);
   const [cardBackImage, setCardBackImage] = useState<string | null>(null);
-  const [consentAccepted, setConsentAccepted] = useState(false);
-  const [minorConfirmed, setMinorConfirmed] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -207,11 +205,6 @@ export default function CommunitySignup() {
       return;
     }
 
-    if (!consentAccepted) {
-      setError(c.consentRequired);
-      return;
-    }
-
     setLoading(true);
     try {
       const res = await api.createProfile({
@@ -227,7 +220,7 @@ export default function CommunitySignup() {
         participationPreferences: [],
         consent: {
           accepted: true,
-          isMinorGuardianConfirmed: minorConfirmed,
+          isMinorGuardianConfirmed: false,
           policyVersion: '1.0',
         },
       });
@@ -239,8 +232,6 @@ export default function CommunitySignup() {
       setEducationLevel('');
       setCardImage(null);
       setCardBackImage(null);
-      setConsentAccepted(false);
-      setMinorConfirmed(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed.');
     } finally {
@@ -468,28 +459,6 @@ export default function CommunitySignup() {
                     </label>
                   )}
                 </div>
-              </div>
-
-              <div className="space-y-2.5 pt-2 text-xs text-next-muted">
-                <label className="flex cursor-pointer items-start gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={consentAccepted}
-                    onChange={(e) => setConsentAccepted(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-next-border accent-next-accent"
-                  />
-                  <span>{c.consentLabel}</span>
-                </label>
-
-                <label className="flex cursor-pointer items-start gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={minorConfirmed}
-                    onChange={(e) => setMinorConfirmed(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-next-border accent-next-accent"
-                  />
-                  <span>{c.minorLabel}</span>
-                </label>
               </div>
 
               {error && (
