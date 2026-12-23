@@ -40,35 +40,29 @@ const optionalTrimmedString = (max: number) =>
     .optional()
     .transform((val) => (val === '' ? undefined : val));
 
-const cardImageSchema = z
-  .string()
+const requiredCardImageSchema = z
+  .string({ required_error: 'Card image is required' })
   .regex(/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/, 'Invalid image format')
-  .max(1_500_000, 'Image size is too large (max 1 MB)')
+  .max(1_500_000, 'Image size is too large (max 1 MB)');
+
+const optionalCardImageSchema = requiredCardImageSchema
   .optional()
   .or(z.literal(''))
   .transform((val) => (val === '' ? undefined : val));
 
 export const createProfileSchema = z.object({
-  displayName: optionalTrimmedString(80),
-  email: z
-    .string()
-    .trim()
-    .email('Invalid email address')
-    .max(120)
-    .optional()
-    .or(z.literal(''))
-    .transform((val) => (val === '' ? undefined : val)),
+  displayName: z.string().trim().min(2, 'Full name is required').max(80),
+  email: z.string().trim().email('Valid email address is required').max(120),
   phone: z
     .string()
     .trim()
-    .regex(/^[0-9+\s()-]{6,20}$/, 'Invalid phone number')
-    .optional()
-    .or(z.literal(''))
-    .transform((val) => (val === '' ? undefined : val)),
-  municipality: optionalTrimmedString(80),
-  cardImage: cardImageSchema,
-  cardBackImage: cardImageSchema,
-  educationLevel: z.enum(['primary', 'middle', 'high', 'university']).optional(),
+    .regex(/^[0-9+\s()-]{6,20}$/, 'Valid phone number is required'),
+  municipality: z.string().trim().min(2, 'Municipality is required').max(80),
+  educationLevel: z.enum(['primary', 'middle', 'high', 'university'], {
+    required_error: 'Education level is required',
+  }),
+  cardImage: requiredCardImageSchema,
+  cardBackImage: requiredCardImageSchema,
   interests: z.array(z.enum(ALLOWED_INTERESTS)).max(9).default([]),
   skills: z.array(z.enum(ALLOWED_SKILLS)).max(8).default([]),
   participationPreferences: z.array(z.enum(ALLOWED_PARTICIPATION)).max(6).default([]),
@@ -100,8 +94,8 @@ export const updateProfileSchema = z
       .or(z.literal(''))
       .transform((val) => (val === '' ? undefined : val)),
     municipality: optionalTrimmedString(80),
-  cardImage: cardImageSchema,
-  cardBackImage: cardImageSchema,
+  cardImage: optionalCardImageSchema,
+  cardBackImage: optionalCardImageSchema,
   educationLevel: z.enum(['primary', 'middle', 'high', 'university']).optional(),
     interests: z.array(z.enum(ALLOWED_INTERESTS)).max(9).optional(),
     skills: z.array(z.enum(ALLOWED_SKILLS)).max(8).optional(),

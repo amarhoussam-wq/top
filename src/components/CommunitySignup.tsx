@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  AlertCircle,
   CheckCircle2,
   GraduationCap,
   ImagePlus,
@@ -23,26 +24,36 @@ const copy = {
       'اترك اسمك ووسيلة التواصل للمشاركة في الدورات، الورشات، والمبادرات المحلية في ولاية المنيعة — بكل خصوصية وأمان دون أي وثائق هوية.',
     taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
     taglineAr: 'أفكارك تصنع الفرق.',
-    nameLabel: 'الاسم الكامل بالفرنسية (اختياري)',
+    nameLabel: 'الاسم الكامل بالفرنسية *',
     namePlaceholder: 'مثال: Ahmed Benali',
-    emailLabel: 'البريد الإلكتروني',
+    emailLabel: 'البريد الإلكتروني *',
     emailPlaceholder: 'name@example.com',
-    phoneLabel: 'رقم الهاتف',
+    phoneLabel: 'رقم الهاتف *',
     phonePlaceholder: '05XX XX XX XX',
-    municipalityLabel: 'البلدية (اختياري)',
+    municipalityLabel: 'البلدية *',
     municipalityPlaceholder: 'المنيعة، حاسي الفحل...',
-    educationLabel: 'المستوى الدراسي',
+    educationLabel: 'المستوى الدراسي *',
     educationLevels: {
       primary: 'ابتدائي',
       middle: 'متوسط',
       high: 'ثانوي',
       university: 'جامعي',
     },
-    cardFrontLabel: 'رفع صورة البطاقة (من الأمام)',
-    cardBackLabel: 'رفع صورة البطاقة (من الخلف)',
-    cardHint: 'PNG أو JPG أو WEBP — الحد الأقصى 1 ميغابايت (اختياري)',
+    cardFrontLabel: 'رفع صورة البطاقة (من الأمام) *',
+    cardBackLabel: 'رفع صورة البطاقة (من الخلف) *',
+    cardHint: 'PNG أو JPG أو WEBP — الحد الأقصى 1 ميغابايت',
     cardTooLarge: 'حجم الصورة كبير جداً (الحد الأقصى 1 ميغابايت).',
     cardInvalidType: 'يرجى اختيار صورة بصيغة PNG أو JPG أو WEBP فقط.',
+    missingPrefix: 'يرجى إكمال الحقول الناقصة قبل الإرسال:',
+    fieldNames: {
+      displayName: 'الاسم الكامل بالفرنسية',
+      municipality: 'البلدية',
+      email: 'البريد الإلكتروني الصحيح',
+      phone: 'رقم الهاتف الصحيح',
+      educationLevel: 'المستوى الدراسي',
+      cardImage: 'صورة البطاقة (من الأمام)',
+      cardBackImage: 'صورة البطاقة (من الخلف)',
+    },
     consentLabel:
       'أوافق صراحةً على حفظ بيانات التواصل الخاصة بي للتواصل بخصوص المبادرات والأنشطة الشبابية، وأفهم أنه يمكنني حذف ملفي في أي وقت عبر صفحة الخصوصية.',
     minorLabel:
@@ -67,26 +78,36 @@ const copy = {
       'Laissez vos coordonnées pour rejoindre les formations, ateliers et initiatives locales à El Menéa — en toute sécurité et sans aucun document d’identité.',
     taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
     taglineAr: 'أفكارك تصنع الفرق.',
-    nameLabel: 'Nom complet en français (optionnel)',
+    nameLabel: 'Nom complet en français *',
     namePlaceholder: 'Ex : Ahmed Benali',
-    emailLabel: 'Adresse e-mail',
+    emailLabel: 'Adresse e-mail *',
     emailPlaceholder: 'nom@exemple.com',
-    phoneLabel: 'Numéro de téléphone',
+    phoneLabel: 'Numéro de téléphone *',
     phonePlaceholder: '05XX XX XX XX',
-    municipalityLabel: 'Commune (optionnel)',
+    municipalityLabel: 'Commune *',
     municipalityPlaceholder: 'El Menéa, Hassi El Fehal...',
-    educationLabel: 'Niveau scolaire / universitaire',
+    educationLabel: 'Niveau scolaire / universitaire *',
     educationLevels: {
       primary: 'Primaire',
       middle: 'Moyen (CEM)',
       high: 'Secondaire (Lycée)',
       university: 'Universitaire',
     },
-    cardFrontLabel: 'Carte (Recto / Face avant)',
-    cardBackLabel: 'Carte (Verso / Face arrière)',
-    cardHint: 'PNG, JPG ou WEBP — max 1 Mo (optionnel)',
+    cardFrontLabel: 'Carte (Recto / Face avant) *',
+    cardBackLabel: 'Carte (Verso / Face arrière) *',
+    cardHint: 'PNG, JPG ou WEBP — max 1 Mo',
     cardTooLarge: 'L’image dépasse la taille maximale de 1 Mo.',
     cardInvalidType: 'Veuillez sélectionner une image PNG, JPG ou WEBP.',
+    missingPrefix: 'Veuillez compléter les champs manquants :',
+    fieldNames: {
+      displayName: 'Nom complet en français',
+      municipality: 'Commune',
+      email: 'Adresse e-mail valide',
+      phone: 'Numéro de téléphone valide',
+      educationLevel: 'Niveau scolaire',
+      cardImage: 'Photo de la carte (Recto)',
+      cardBackImage: 'Photo de la carte (Verso)',
+    },
     consentLabel:
       'J’accepte explicitement l’enregistrement de mes coordonnées pour être informé des activités jeunesse, et je peux supprimer mon profil à tout moment.',
     minorLabel:
@@ -111,26 +132,36 @@ const copy = {
       'Share your contact details to stay updated on training, workshops, and local youth initiatives in El Menia — safely and without any official ID documents.',
     taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
     taglineAr: 'أفكارك تصنع الفرق.',
-    nameLabel: 'Full Name in French (optional)',
+    nameLabel: 'Full Name in French *',
     namePlaceholder: 'e.g. Ahmed Benali',
-    emailLabel: 'Email Address',
+    emailLabel: 'Email Address *',
     emailPlaceholder: 'name@example.com',
-    phoneLabel: 'Phone Number',
+    phoneLabel: 'Phone Number *',
     phonePlaceholder: '05XX XX XX XX',
-    municipalityLabel: 'Municipality (optional)',
+    municipalityLabel: 'Municipality *',
     municipalityPlaceholder: 'El Menia, Hassi El Fehal...',
-    educationLabel: 'Education Level',
+    educationLabel: 'Education Level *',
     educationLevels: {
       primary: 'Primary',
       middle: 'Middle School',
       high: 'High School',
       university: 'University',
     },
-    cardFrontLabel: 'Card Image (Front)',
-    cardBackLabel: 'Card Image (Back)',
-    cardHint: 'PNG, JPG or WEBP — max 1 MB (optional)',
+    cardFrontLabel: 'Card Image (Front) *',
+    cardBackLabel: 'Card Image (Back) *',
+    cardHint: 'PNG, JPG or WEBP — max 1 MB',
     cardTooLarge: 'Image size exceeds the 1 MB limit.',
     cardInvalidType: 'Please select a PNG, JPG, or WEBP image only.',
+    missingPrefix: 'Please complete the missing fields before submitting:',
+    fieldNames: {
+      displayName: 'Full Name in French',
+      municipality: 'Municipality',
+      email: 'Valid Email Address',
+      phone: 'Valid Phone Number',
+      educationLevel: 'Education Level',
+      cardImage: 'Card Image (Front)',
+      cardBackImage: 'Card Image (Back)',
+    },
     consentLabel:
       'I explicitly consent to saving my contact details for youth initiatives and updates, and I understand I can delete my profile at any time.',
     minorLabel:
@@ -165,6 +196,7 @@ export default function CommunitySignup() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [missingFields, setMissingFields] = useState<string[]>([]);
   const [savedRef, setSavedRef] = useState<string | null>(null);
 
   const handleFileChange = (
@@ -172,6 +204,7 @@ export default function CommunitySignup() {
     setter: React.Dispatch<React.SetStateAction<string | null>>
   ) => {
     setError(null);
+    setMissingFields([]);
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -200,21 +233,31 @@ export default function CommunitySignup() {
     e.preventDefault();
     setError(null);
 
-    if (!email.trim() && !phone.trim()) {
-      setError(c.contactRequired);
+    const missing: string[] = [];
+    if (displayName.trim().length < 2) missing.push(c.fieldNames.displayName);
+    if (municipality.trim().length < 2) missing.push(c.fieldNames.municipality);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) missing.push(c.fieldNames.email);
+    if (!/^[0-9+\s()-]{6,20}$/.test(phone.trim())) missing.push(c.fieldNames.phone);
+    if (!educationLevel) missing.push(c.fieldNames.educationLevel);
+    if (!cardImage) missing.push(c.fieldNames.cardImage);
+    if (!cardBackImage) missing.push(c.fieldNames.cardBackImage);
+
+    setMissingFields(missing);
+    if (missing.length > 0) {
+      setError(c.missingPrefix);
       return;
     }
 
     setLoading(true);
     try {
       const res = await api.createProfile({
-        displayName: displayName.trim() || undefined,
-        email: email.trim() || undefined,
-        phone: phone.trim() || undefined,
-        municipality: municipality.trim() || undefined,
-        educationLevel: educationLevel || undefined,
-        cardImage: cardImage || undefined,
-        cardBackImage: cardBackImage || undefined,
+        displayName: displayName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        municipality: municipality.trim(),
+        educationLevel: educationLevel as 'primary' | 'middle' | 'high' | 'university',
+        cardImage: cardImage!,
+        cardBackImage: cardBackImage!,
         interests: [],
         skills: [],
         participationPreferences: [],
@@ -225,6 +268,7 @@ export default function CommunitySignup() {
         },
       });
       setSavedRef(res.profile.publicReference);
+      setMissingFields([]);
       setDisplayName('');
       setEmail('');
       setPhone('');
@@ -291,7 +335,7 @@ export default function CommunitySignup() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-next-muted">
@@ -462,8 +506,21 @@ export default function CommunitySignup() {
               </div>
 
               {error && (
-                <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300">
-                  {error}
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-3.5 text-xs leading-relaxed text-red-200"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                  <div>
+                    <p className="font-semibold">{error}</p>
+                    {missingFields.length > 0 && (
+                      <ul className="mt-1.5 list-disc space-y-0.5 ps-4 text-red-300">
+                        {missingFields.map((field) => (
+                          <li key={field}>{field}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 </div>
               )}
 
