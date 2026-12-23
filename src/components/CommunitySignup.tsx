@@ -218,7 +218,7 @@ export default function CommunitySignup() {
       <div className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-next-accent/15 blur-[120px]" />
 
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <div className="glass-panel animate-slide-up rounded-3xl border border-white/10 p-5 sm:p-10">
+        <div className="glass-panel rounded-3xl border border-white/10 p-5 sm:p-10">
           <div className="text-center">
             <div className="mx-auto mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-next-accent/30 bg-next-accent/10 px-3.5 py-1.5 text-[11px] font-semibold text-next-accent sm:text-xs">
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
