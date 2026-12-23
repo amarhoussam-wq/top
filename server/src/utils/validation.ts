@@ -50,6 +50,13 @@ export const createProfileSchema = z.object({
     .optional()
     .or(z.literal(''))
     .transform((val) => (val === '' ? undefined : val)),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[0-9+\s()-]{6,20}$/, 'Invalid phone number')
+    .optional()
+    .or(z.literal(''))
+    .transform((val) => (val === '' ? undefined : val)),
   municipality: optionalTrimmedString(80),
   interests: z.array(z.enum(ALLOWED_INTERESTS)).max(9).default([]),
   skills: z.array(z.enum(ALLOWED_SKILLS)).max(8).default([]),
@@ -71,6 +78,13 @@ export const updateProfileSchema = z
       .trim()
       .email('Invalid email address')
       .max(120)
+      .optional()
+      .or(z.literal(''))
+      .transform((val) => (val === '' ? undefined : val)),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^[0-9+\s()-]{6,20}$/, 'Invalid phone number')
       .optional()
       .or(z.literal(''))
       .transform((val) => (val === '' ? undefined : val)),

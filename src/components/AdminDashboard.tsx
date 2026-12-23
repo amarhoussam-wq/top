@@ -42,6 +42,8 @@ interface AdminOverview {
     _id: string;
     publicReference: string;
     displayName?: string;
+    email?: string;
+    phone?: string;
     municipality?: string;
     interests: string[];
     skills: string[];
@@ -498,6 +500,12 @@ export default function AdminDashboard() {
                     </span>
                   )}
                 </div>
+                {(p.email || p.phone) && (
+                  <div className="flex flex-wrap gap-3 text-xs text-next-muted">
+                    {p.email && <span>📧 {p.email}</span>}
+                    {p.phone && <span dir="ltr">📞 {p.phone}</span>}
+                  </div>
+                )}
                 <div className="flex flex-wrap gap-1.5">
                   {p.interests.map((id) => (
                     <span

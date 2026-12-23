@@ -10,6 +10,7 @@ export interface IConsent {
 export interface IUser extends Document {
   displayName?: string;
   email?: string;
+  phone?: string;
   municipality?: string;
   interests: string[];
   skills: string[];
@@ -42,6 +43,11 @@ const UserSchema = new Schema<IUser>(
       trim: true,
       lowercase: true,
       maxlength: 120,
+    },
+    phone: {
+      type: String,
+      trim: true,
+      maxlength: 30,
     },
     municipality: {
       type: String,

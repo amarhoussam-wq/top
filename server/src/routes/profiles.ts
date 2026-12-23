@@ -10,6 +10,7 @@ function formatPublicProfile(user: {
   publicReference: string;
   displayName?: string;
   email?: string;
+  phone?: string;
   municipality?: string;
   interests: string[];
   skills: string[];
@@ -22,6 +23,7 @@ function formatPublicProfile(user: {
     publicReference: user.publicReference,
     displayName: user.displayName ?? null,
     email: user.email ?? null,
+    phone: user.phone ?? null,
     municipality: user.municipality ?? null,
     interests: user.interests,
     skills: user.skills,

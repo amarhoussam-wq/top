@@ -1,0 +1,350 @@
+import React, { useState } from 'react';
+import {
+  CheckCircle2,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+  User,
+} from 'lucide-react';
+import { useLang } from '@/lib/language';
+import { api } from '@/lib/api';
+
+const copy = {
+  ar: {
+    badge: 'منصة الشباب الرقمية — المنيعة',
+    title: 'NEXT ID',
+    headline: 'سجّل للتواصل والمشاركة في مبادراتنا الشبابية',
+    subtitle:
+      'اترك اسمك ووسيلة التواصل للمشاركة في الدورات، الورشات، والمبادرات المحلية في ولاية المنيعة — بكل خصوصية وأمان دون أي وثائق هوية.',
+    taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
+    taglineAr: 'أفكارك تصنع الفرق.',
+    nameLabel: 'الاسم الكامل أو المستعار (اختياري)',
+    namePlaceholder: 'مثال: أحمد بن علي',
+    emailLabel: 'البريد الإلكتروني',
+    emailPlaceholder: 'name@example.com',
+    phoneLabel: 'رقم الهاتف',
+    phonePlaceholder: '05XX XX XX XX',
+    municipalityLabel: 'البلدية (اختياري)',
+    municipalityPlaceholder: 'المنيعة، حاسي الفحل...',
+    consentLabel:
+      'أوافق صراحةً على حفظ بيانات التواصل الخاصة بي للتواصل بخصوص المبادرات والأنشطة الشبابية، وأفهم أنه يمكنني حذف ملفي في أي وقت عبر صفحة الخصوصية.',
+    minorLabel:
+      'إذا كان عمري أقل من 18 عاماً، أؤكد أنني أستخدم المنصة بموافقة ولي الأمر.',
+    privacyNote:
+      'حماية الخصوصية: لا نطلب أبداً بطاقة التعريف الوطنية أو أي وثائق رسمية، والمشاركة في الفرص متاحة للجميع.',
+    submitBtn: 'تسجيل البيانات بأمان',
+    submitting: 'جاري الحفظ...',
+    contactRequired: 'يرجى إدخال البريد الإلكتروني أو رقم الهاتف على الأقل.',
+    consentRequired: 'يرجى الموافقة على سياسة الخصوصية للمتابعة.',
+    successTitle: 'تم تسجيل بياناتك بنجاح!',
+    successDesc:
+      'شكراً لانضمامك إلينا. احتفظ بالرقم المرجعي العام الخاص بك في حال رغبت في تعديل بياناتك أو حذفها لاحقاً:',
+    manageLink: 'إدارة أو حذف بياناتي',
+    anotherBtn: 'تسجيل مشارك آخر',
+  },
+  fr: {
+    badge: 'Plateforme Jeunesse Numérique — El Menéa',
+    title: 'NEXT ID',
+    headline: 'Inscrivez-vous pour participer à nos initiatives jeunesse',
+    subtitle:
+      'Laissez vos coordonnées pour rejoindre les formations, ateliers et initiatives locales à El Menéa — en toute sécurité et sans aucun document d’identité.',
+    taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
+    taglineAr: 'أفكارك تصنع الفرق.',
+    nameLabel: 'Nom complet ou pseudonyme (optionnel)',
+    namePlaceholder: 'Ex : Ahmed Benali',
+    emailLabel: 'Adresse e-mail',
+    emailPlaceholder: 'nom@exemple.com',
+    phoneLabel: 'Numéro de téléphone',
+    phonePlaceholder: '05XX XX XX XX',
+    municipalityLabel: 'Commune (optionnel)',
+    municipalityPlaceholder: 'El Menéa, Hassi El Fehal...',
+    consentLabel:
+      'J’accepte explicitement l’enregistrement de mes coordonnées pour être informé des activités jeunesse, et je peux supprimer mon profil à tout moment.',
+    minorLabel:
+      'Si j’ai moins de 18 ans, je confirme utiliser cette plateforme avec l’accord d’un parent ou tuteur.',
+    privacyNote:
+      'Confidentialité : nous ne demandons jamais de carte d’identité nationale ni de document officiel.',
+    submitBtn: 'Enregistrer en toute sécurité',
+    submitting: 'Enregistrement...',
+    contactRequired: 'Veuillez saisir au moins un e-mail ou un numéro de téléphone.',
+    consentRequired: 'Veuillez accepter la politique de confidentialité pour continuer.',
+    successTitle: 'Inscription enregistrée avec succès !',
+    successDesc:
+      'Merci pour votre participation. Conservez votre référence publique pour modifier ou supprimer vos données à tout moment :',
+    manageLink: 'Gérer ou supprimer mes données',
+    anotherBtn: 'Nouvelle inscription',
+  },
+  en: {
+    badge: 'Digital Youth Platform — El Menia',
+    title: 'NEXT ID',
+    headline: 'Sign Up to Join Our Youth Initiatives',
+    subtitle:
+      'Share your contact details to stay updated on training, workshops, and local youth initiatives in El Menia — safely and without any official ID documents.',
+    taglineEn: 'YOUR IDEAS. YOUR FUTURE.',
+    taglineAr: 'أفكارك تصنع الفرق.',
+    nameLabel: 'Full Name or Display Name (optional)',
+    namePlaceholder: 'e.g. Ahmed Benali',
+    emailLabel: 'Email Address',
+    emailPlaceholder: 'name@example.com',
+    phoneLabel: 'Phone Number',
+    phonePlaceholder: '05XX XX XX XX',
+    municipalityLabel: 'Municipality (optional)',
+    municipalityPlaceholder: 'El Menia, Hassi El Fehal...',
+    consentLabel:
+      'I explicitly consent to saving my contact details for youth initiatives and updates, and I understand I can delete my profile at any time.',
+    minorLabel:
+      'If I am under 18, I confirm I am using this platform with a parent or guardian’s consent.',
+    privacyNote:
+      'Privacy Guarantee: We never request national ID cards or official documents.',
+    submitBtn: 'Register Safely',
+    submitting: 'Saving...',
+    contactRequired: 'Please provide at least an email address or a phone number.',
+    consentRequired: 'Please accept the privacy consent to continue.',
+    successTitle: 'Successfully Registered!',
+    successDesc:
+      'Thank you for joining. Keep your public reference if you ever wish to edit or delete your details:',
+    manageLink: 'Manage or Delete My Data',
+    anotherBtn: 'Register Another Person',
+  },
+} as const;
+
+export default function CommunitySignup() {
+  const [lang] = useLang();
+  const c = copy[lang];
+
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [municipality, setMunicipality] = useState('');
+  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [minorConfirmed, setMinorConfirmed] = useState(false);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [savedRef, setSavedRef] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (!email.trim() && !phone.trim()) {
+      setError(c.contactRequired);
+      return;
+    }
+
+    if (!consentAccepted) {
+      setError(c.consentRequired);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await api.createProfile({
+        displayName: displayName.trim() || undefined,
+        email: email.trim() || undefined,
+        phone: phone.trim() || undefined,
+        municipality: municipality.trim() || undefined,
+        interests: [],
+        skills: [],
+        participationPreferences: [],
+        consent: {
+          accepted: true,
+          isMinorGuardianConfirmed: minorConfirmed,
+          policyVersion: '1.0',
+        },
+      });
+      setSavedRef(res.profile.publicReference);
+      setDisplayName('');
+      setEmail('');
+      setPhone('');
+      setMunicipality('');
+      setConsentAccepted(false);
+      setMinorConfirmed(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Registration failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section className="relative overflow-hidden py-10 sm:py-16">
+      <div className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-next-accent/15 blur-[120px]" />
+
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        <div className="glass-panel animate-slide-up rounded-3xl border border-white/10 p-5 sm:p-10">
+          <div className="text-center">
+            <div className="mx-auto mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-next-accent/30 bg-next-accent/10 px-3.5 py-1.5 text-[11px] font-semibold text-next-accent sm:text-xs">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{c.badge}</span>
+            </div>
+
+            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+              NEXT <span className="text-next-accent">ID</span>
+            </h1>
+
+            <p className="mt-3 text-xl font-bold text-white sm:text-2xl">
+              {c.headline}
+            </p>
+
+            <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-next-muted">
+              {c.subtitle}
+            </p>
+
+            <div className="mt-4 flex flex-col items-center justify-center gap-0.5 text-[11px] tracking-widest text-next-muted">
+              <span>{c.taglineEn}</span>
+              <span className="text-xs font-semibold text-white/90">{c.taglineAr}</span>
+            </div>
+          </div>
+
+          {savedRef ? (
+            <div className="mt-8 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-400" />
+              <h2 className="mt-3 text-xl font-bold text-white">{c.successTitle}</h2>
+              <p className="mt-2 text-sm text-next-muted">{c.successDesc}</p>
+              <div className="mt-4 inline-block rounded-xl border border-emerald-500/40 bg-next-bg px-5 py-2.5 font-mono text-lg font-bold tracking-wider text-emerald-300">
+                {savedRef}
+              </div>
+
+              <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <a
+                  href="/privacy"
+                  className="w-full rounded-xl border border-next-border bg-next-card px-5 py-2.5 text-xs font-semibold text-white hover:bg-next-secondary sm:w-auto"
+                >
+                  {c.manageLink}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setSavedRef(null)}
+                  className="w-full rounded-xl bg-next-accent px-5 py-2.5 text-xs font-bold text-white hover:bg-next-accent-hover sm:w-auto"
+                >
+                  {c.anotherBtn}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-next-muted">
+                    {c.nameLabel}
+                  </label>
+                  <div className="relative">
+                    <User className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-next-muted ltr:left-3.5 rtl:right-3.5" />
+                    <input
+                      type="text"
+                      maxLength={80}
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder={c.namePlaceholder}
+                      className="w-full rounded-xl border border-next-border bg-next-bg py-3 text-sm text-white placeholder-next-muted focus:border-next-accent focus:outline-none ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-next-muted">
+                    {c.municipalityLabel}
+                  </label>
+                  <div className="relative">
+                    <MapPin className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-next-muted ltr:left-3.5 rtl:right-3.5" />
+                    <input
+                      type="text"
+                      maxLength={80}
+                      value={municipality}
+                      onChange={(e) => setMunicipality(e.target.value)}
+                      placeholder={c.municipalityPlaceholder}
+                      className="w-full rounded-xl border border-next-border bg-next-bg py-3 text-sm text-white placeholder-next-muted focus:border-next-accent focus:outline-none ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-next-muted">
+                    {c.emailLabel}
+                  </label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-next-muted ltr:left-3.5 rtl:right-3.5" />
+                    <input
+                      type="email"
+                      maxLength={120}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={c.emailPlaceholder}
+                      className="w-full rounded-xl border border-next-border bg-next-bg py-3 text-sm text-white placeholder-next-muted focus:border-next-accent focus:outline-none ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-next-muted">
+                    {c.phoneLabel}
+                  </label>
+                  <div className="relative">
+                    <Phone className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-next-muted ltr:left-3.5 rtl:right-3.5" />
+                    <input
+                      type="tel"
+                      maxLength={20}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder={c.phonePlaceholder}
+                      dir="ltr"
+                      className="w-full rounded-xl border border-next-border bg-next-bg py-3 text-sm text-white placeholder-next-muted focus:border-next-accent focus:outline-none ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 pt-2 text-xs text-next-muted">
+                <label className="flex cursor-pointer items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={consentAccepted}
+                    onChange={(e) => setConsentAccepted(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-next-border accent-next-accent"
+                  />
+                  <span>{c.consentLabel}</span>
+                </label>
+
+                <label className="flex cursor-pointer items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={minorConfirmed}
+                    onChange={(e) => setMinorConfirmed(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-next-border accent-next-accent"
+                  />
+                  <span>{c.minorLabel}</span>
+                </label>
+              </div>
+
+              <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-3.5 text-xs text-emerald-200">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                <span>{c.privacyNote}</span>
+              </div>
+
+              {error && (
+                <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="accent-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-next-accent px-6 py-3.5 text-sm font-bold text-white transition-all hover:bg-next-accent-hover disabled:opacity-60"
+              >
+                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                <span>{loading ? c.submitting : c.submitBtn}</span>
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

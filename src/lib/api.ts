@@ -7,6 +7,7 @@ const API_BASE =
 export interface ProfilePayload {
   displayName?: string;
   email?: string;
+  phone?: string;
   municipality?: string;
   interests: string[];
   skills: string[];
@@ -22,6 +23,7 @@ export interface PublicProfile {
   publicReference: string;
   displayName: string | null;
   email: string | null;
+  phone: string | null;
   municipality: string | null;
   interests: string[];
   skills: string[];
