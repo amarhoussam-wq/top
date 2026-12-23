@@ -6,7 +6,6 @@ import {
   Mail,
   MapPin,
   Phone,
-  ShieldCheck,
   Sparkles,
   User,
   X,
@@ -397,11 +396,6 @@ export default function CommunitySignup() {
                   />
                   <span>{c.minorLabel}</span>
                 </label>
-              </div>
-
-              <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-3.5 text-xs text-emerald-200">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                <span>{c.privacyNote}</span>
               </div>
 
               {error && (
