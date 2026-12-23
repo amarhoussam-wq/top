@@ -40,7 +40,7 @@ router.get('/overview', async (_req, res, next) => {
   try {
     const [profiles, opportunitiesCount, activitiesCount, submissions] = await Promise.all([
       User.find()
-        .select('publicReference displayName email phone municipality educationLevel cardImage cardBackImage interests skills participationPreferences createdAt')
+        .select('publicReference displayName email phone municipality educationLevel cardImage cardBackImage isRegistered interests skills participationPreferences createdAt')
         .sort({ createdAt: -1 })
         .limit(200)
         .lean(),
@@ -170,6 +170,31 @@ router.delete('/activities/:id', async (req, res, next) => {
     }
     await Activity.findByIdAndDelete(req.params.id);
     res.json({ message: 'Activity deleted.' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/profiles/:id/status', async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      res.status(400).json({ error: 'Invalid ID' });
+      return;
+    }
+    const isRegistered = Boolean(req.body?.isRegistered);
+    const updated = await User.findByIdAndUpdate(
+      req.params.id,
+      { $set: { isRegistered } },
+      { new: true }
+    )
+      .select('publicReference isRegistered')
+      .lean();
+
+    if (!updated) {
+      res.status(404).json({ error: 'Profile not found' });
+      return;
+    }
+    res.json({ profile: updated });
   } catch (err) {
     next(err);
   }

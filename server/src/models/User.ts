@@ -15,6 +15,7 @@ export interface IUser extends Document {
   educationLevel?: 'primary' | 'middle' | 'high' | 'university';
   cardImage?: string;
   cardBackImage?: string;
+  isRegistered?: boolean;
   interests: string[];
   skills: string[];
   participationPreferences: string[];
@@ -68,6 +69,11 @@ const UserSchema = new Schema<IUser>(
     cardBackImage: {
       type: String,
       maxlength: 1500000,
+    },
+    isRegistered: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
     interests: {
       type: [String],

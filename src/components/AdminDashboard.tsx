@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import {
   BarChart3,
   Calendar,
+  CheckCircle2,
+  Clock,
   FileText,
   FolderPlus,
   Lock,
@@ -49,6 +51,7 @@ interface AdminOverview {
     educationLevel?: string;
     cardImage?: string;
     cardBackImage?: string;
+    isRegistered?: boolean;
     interests: string[];
     skills: string[];
     participationPreferences: string[];
@@ -86,7 +89,8 @@ export default function AdminDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<
     'analytics' | 'profiles' | 'submissions' | 'manage'
-  >('analytics');
+  >('profiles');
+  const [profileFilter, setProfileFilter] = useState<'all' | 'pending' | 'registered'>('all');
 
   // New Opportunity form
   const [oppTitle, setOppTitle] = useState('');
@@ -212,6 +216,25 @@ export default function AdminDashboard() {
       university: 'جامعي',
     };
     return map[id] || id;
+  };
+
+  const handleToggleRegistered = async (id: string, nextValue: boolean) => {
+    if (!adminKey) return;
+    setOverview((prev) =>
+      prev
+        ? {
+            ...prev,
+            profiles: prev.profiles.map((p) =>
+              p._id === id ? { ...p, isRegistered: nextValue } : p
+            ),
+          }
+        : prev
+    );
+    await fetch(`${API_BASE}/admin/profiles/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...encodeAdminKey(adminKey) },
+      body: JSON.stringify({ isRegistered: nextValue }),
+    });
   };
 
   const handleSubmissionStatus = async (
@@ -494,89 +517,155 @@ export default function AdminDashboard() {
 
       {/* Tab 2: Profiles */}
       {activeTab === 'profiles' && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {overview.profiles.length === 0 ? (
-            <p className="text-sm text-next-muted">لا توجد ملفات محفوظة حالياً.</p>
-          ) : (
-            overview.profiles.map((p) => (
-              <div
-                key={p._id}
-                className="rounded-2xl border border-next-border bg-next-card p-5 space-y-3"
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {[
+              { id: 'all', label: `الكل (${overview.profiles.length})` },
+              {
+                id: 'pending',
+                label: `لم يُسجّل بعد (${overview.profiles.filter((p) => !p.isRegistered).length})`,
+              },
+              {
+                id: 'registered',
+                label: `تم التسجيل (${overview.profiles.filter((p) => p.isRegistered).length})`,
+              },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setProfileFilter(f.id as typeof profileFilter)}
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  profileFilter === f.id
+                    ? 'bg-white text-next-bg'
+                    : 'border border-next-border bg-next-card text-next-muted hover:text-white'
+                }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-bold text-next-accent">
-                    {p.publicReference}
-                  </span>
-                  <span className="text-xs text-next-muted">
-                    {new Date(p.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-                <div className="text-sm font-semibold text-white">
-                  {p.displayName || 'مشارك بدون اسم'}{' '}
-                  {p.municipality && (
-                    <span className="text-xs font-normal text-next-muted">
-                      • {p.municipality}
-                    </span>
-                  )}
-                  {p.educationLevel && (
-                    <span className="ms-2 inline-block rounded-md bg-next-accent/15 px-2 py-0.5 text-[11px] font-semibold text-next-accent">
-                      {labelEducation(p.educationLevel)}
-                    </span>
-                  )}
-                </div>
-                {(p.email || p.phone) && (
-                  <div className="flex flex-wrap gap-3 text-xs text-next-muted">
-                    {p.email && <span>📧 {p.email}</span>}
-                    {p.phone && <span dir="ltr">📞 {p.phone}</span>}
-                  </div>
-                )}
-                {(p.cardImage || p.cardBackImage) && (
-                  <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
-                    {p.cardImage && (
-                      <div>
-                        <span className="mb-1 block text-[10px] text-next-muted">الأمام</span>
-                        <img
-                          src={p.cardImage}
-                          alt={`${p.publicReference} front`}
-                          className="max-h-36 rounded-xl border border-next-border object-contain"
-                          loading="lazy"
-                        />
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {overview.profiles.filter((p) => {
+              if (profileFilter === 'pending') return !p.isRegistered;
+              if (profileFilter === 'registered') return Boolean(p.isRegistered);
+              return true;
+            }).length === 0 ? (
+              <p className="text-sm text-next-muted">لا توجد ملفات مطابقة حالياً.</p>
+            ) : (
+              overview.profiles
+                .filter((p) => {
+                  if (profileFilter === 'pending') return !p.isRegistered;
+                  if (profileFilter === 'registered') return Boolean(p.isRegistered);
+                  return true;
+                })
+                .map((p) => (
+                  <div
+                    key={p._id}
+                    className={`rounded-2xl border p-5 space-y-3 transition-colors ${
+                      p.isRegistered
+                        ? 'border-emerald-500/40 bg-emerald-500/5'
+                        : 'border-next-border bg-next-card'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-sm font-bold text-next-accent">
+                        {p.publicReference}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-next-muted">
+                          {new Date(p.createdAt).toLocaleDateString()}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleRegistered(p._id, !p.isRegistered)}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                            p.isRegistered
+                              ? 'bg-emerald-500 text-white hover:bg-emerald-600'
+                              : 'border border-next-border bg-next-secondary text-white hover:border-emerald-500/60 hover:bg-emerald-500/15'
+                          }`}
+                        >
+                          {p.isRegistered ? (
+                            <>
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              <span>تم التسجيل</span>
+                            </>
+                          ) : (
+                            <>
+                              <Clock className="h-3.5 w-3.5 text-amber-400" />
+                              <span>تحديد كـ تم التسجيل</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="text-sm font-semibold text-white">
+                      {p.displayName || 'مشارك بدون اسم'}{' '}
+                      {p.municipality && (
+                        <span className="text-xs font-normal text-next-muted">
+                          • {p.municipality}
+                        </span>
+                      )}
+                      {p.educationLevel && (
+                        <span className="ms-2 inline-block rounded-md bg-next-accent/15 px-2 py-0.5 text-[11px] font-semibold text-next-accent">
+                          {labelEducation(p.educationLevel)}
+                        </span>
+                      )}
+                    </div>
+                    {(p.email || p.phone) && (
+                      <div className="flex flex-wrap gap-3 text-xs text-next-muted">
+                        {p.email && <span>📧 {p.email}</span>}
+                        {p.phone && <span dir="ltr">📞 {p.phone}</span>}
                       </div>
                     )}
-                    {p.cardBackImage && (
-                      <div>
-                        <span className="mb-1 block text-[10px] text-next-muted">الخلف</span>
-                        <img
-                          src={p.cardBackImage}
-                          alt={`${p.publicReference} back`}
-                          className="max-h-36 rounded-xl border border-next-border object-contain"
-                          loading="lazy"
-                        />
+                    {(p.cardImage || p.cardBackImage) && (
+                      <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
+                        {p.cardImage && (
+                          <div>
+                            <span className="mb-1 block text-[10px] text-next-muted">الأمام</span>
+                            <img
+                              src={p.cardImage}
+                              alt={`${p.publicReference} front`}
+                              className="max-h-36 rounded-xl border border-next-border object-contain"
+                              loading="lazy"
+                            />
+                          </div>
+                        )}
+                        {p.cardBackImage && (
+                          <div>
+                            <span className="mb-1 block text-[10px] text-next-muted">الخلف</span>
+                            <img
+                              src={p.cardBackImage}
+                              alt={`${p.publicReference} back`}
+                              className="max-h-36 rounded-xl border border-next-border object-contain"
+                              loading="lazy"
+                            />
+                          </div>
+                        )}
                       </div>
                     )}
+                    <div className="flex flex-wrap gap-1.5">
+                      {p.interests.map((id) => (
+                        <span
+                          key={id}
+                          className="rounded-md bg-next-accent/15 px-2 py-0.5 text-[11px] text-white"
+                        >
+                          {labelInterest(id)}
+                        </span>
+                      ))}
+                      {p.skills.map((id) => (
+                        <span
+                          key={id}
+                          className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-next-muted"
+                        >
+                          {labelSkill(id)}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                )}
-                <div className="flex flex-wrap gap-1.5">
-                  {p.interests.map((id) => (
-                    <span
-                      key={id}
-                      className="rounded-md bg-next-accent/15 px-2 py-0.5 text-[11px] text-white"
-                    >
-                      {labelInterest(id)}
-                    </span>
-                  ))}
-                  {p.skills.map((id) => (
-                    <span
-                      key={id}
-                      className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-next-muted"
-                    >
-                      {labelSkill(id)}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))
-          )}
+                ))
+            )}
+          </div>
         </div>
       )}
 
