@@ -3,7 +3,8 @@ import type { Request, Response, NextFunction } from 'express';
 
 export function createAdminAuth(envVarName: 'ADMIN_PASSWORD' | 'PARTNER_ADMIN_PASSWORD') {
   return (req: Request, res: Response, next: NextFunction): void => {
-    const configuredPassword = process.env[envVarName]?.trim();
+    const rawEnv = process.env[envVarName]?.trim() || '';
+    const configuredPassword = rawEnv.replace(/^(['"])(.*)\1$/, '$2').trim();
     if (!configuredPassword) {
       res.status(503).json({
         error: `Admin dashboard is disabled because ${envVarName} is not configured on the server.`,
