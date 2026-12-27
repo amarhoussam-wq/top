@@ -16,6 +16,7 @@ export interface IUser extends Document {
   cardImage?: string;
   cardBackImage?: string;
   isRegistered?: boolean;
+  board?: 'main' | 'partner';
   interests: string[];
   skills: string[];
   participationPreferences: string[];
@@ -73,6 +74,12 @@ const UserSchema = new Schema<IUser>(
     isRegistered: {
       type: Boolean,
       default: false,
+      index: true,
+    },
+    board: {
+      type: String,
+      enum: ['main', 'partner'],
+      default: 'main',
       index: true,
     },
     interests: {

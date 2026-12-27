@@ -46,7 +46,7 @@ export const apiReadLimiter = rateLimit({
   max: 600,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => req.path.startsWith('/admin'),
+  skip: (req) => req.path.startsWith('/admin') || req.path.startsWith('/partner-admin'),
   message: {
     error: 'Too many requests from this IP. Please try again in a few minutes.',
   },

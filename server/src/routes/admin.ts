@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { requireAdminAuth } from '../middleware/adminAuth.js';
@@ -6,17 +6,6 @@ import { User } from '../models/User.js';
 import { Opportunity } from '../models/Opportunity.js';
 import { Activity } from '../models/Activity.js';
 import { Submission } from '../models/Submission.js';
-
-const router = Router();
-
-router.use((_req, res, next) => {
-  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  res.set('Pragma', 'no-cache');
-  res.set('Expires', '0');
-  next();
-});
-
-router.use(requireAdminAuth);
 
 function countItems(docs: Array<Record<string, unknown>>, field: string) {
   const counts: Record<string, number> = {};
@@ -35,19 +24,38 @@ function countItems(docs: Array<Record<string, unknown>>, field: string) {
     .sort((a, b) => b.count - a.count);
 }
 
-// GET /api/admin/overview — Aggregated youth choices, interests, skills, profiles, and submissions
-router.get('/overview', async (_req, res, next) => {
-  try {
-    const [profiles, opportunitiesCount, activitiesCount, submissions] = await Promise.all([
-      User.find()
-        .select('publicReference displayName email phone municipality educationLevel cardImage cardBackImage isRegistered interests skills participationPreferences createdAt')
-        .sort({ createdAt: -1 })
-        .limit(200)
-        .lean(),
-      Opportunity.countDocuments(),
-      Activity.countDocuments(),
-      Submission.find().sort({ createdAt: -1 }).limit(100).lean(),
-    ]);
+export function createAdminRouter(
+  board: 'main' | 'partner',
+  authMiddleware: RequestHandler
+) {
+  const router = Router();
+  const boardFilter =
+    board === 'main'
+      ? { $or: [{ board: 'main' }, { board: { $exists: false } }] }
+      : { board: 'partner' };
+
+  router.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    next();
+  });
+
+  router.use(authMiddleware);
+
+  // GET /overview — Aggregated youth choices, profiles, and submissions for this board
+  router.get('/overview', async (_req, res, next) => {
+    try {
+      const [profiles, opportunitiesCount, activitiesCount, submissions] = await Promise.all([
+        User.find(boardFilter)
+          .select('publicReference displayName email phone municipality educationLevel cardImage cardBackImage isRegistered interests skills participationPreferences createdAt')
+          .sort({ createdAt: -1 })
+          .limit(200)
+          .lean(),
+        Opportunity.countDocuments(),
+        Activity.countDocuments(),
+        board === 'main' ? Submission.find().sort({ createdAt: -1 }).limit(100).lean() : Promise.resolve([]),
+      ]);
 
     const municipalityCounts: Record<string, number> = {};
     const educationCounts: Record<string, number> = {};
@@ -175,30 +183,30 @@ router.delete('/activities/:id', async (req, res, next) => {
   }
 });
 
-router.patch('/profiles/:id/status', async (req, res, next) => {
-  try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      res.status(400).json({ error: 'Invalid ID' });
-      return;
-    }
-    const isRegistered = Boolean(req.body?.isRegistered);
-    const updated = await User.findByIdAndUpdate(
-      req.params.id,
-      { $set: { isRegistered } },
-      { new: true }
-    )
-      .select('publicReference isRegistered')
-      .lean();
+  router.patch('/profiles/:id/status', async (req, res, next) => {
+    try {
+      if (!mongoose.isValidObjectId(req.params.id)) {
+        res.status(400).json({ error: 'Invalid ID' });
+        return;
+      }
+      const isRegistered = Boolean(req.body?.isRegistered);
+      const updated = await User.findOneAndUpdate(
+        { _id: req.params.id, ...boardFilter },
+        { $set: { isRegistered } },
+        { new: true }
+      )
+        .select('publicReference isRegistered')
+        .lean();
 
-    if (!updated) {
-      res.status(404).json({ error: 'Profile not found' });
-      return;
+      if (!updated) {
+        res.status(404).json({ error: 'Profile not found' });
+        return;
+      }
+      res.json({ profile: updated });
+    } catch (err) {
+      next(err);
     }
-    res.json({ profile: updated });
-  } catch (err) {
-    next(err);
-  }
-});
+  });
 
 router.patch('/submissions/:id', async (req, res, next) => {
   try {
@@ -222,4 +230,7 @@ router.patch('/submissions/:id', async (req, res, next) => {
   }
 });
 
-export default router;
+  return router;
+}
+
+export default createAdminRouter('main', requireAdminAuth);

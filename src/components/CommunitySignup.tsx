@@ -180,7 +180,15 @@ const copy = {
   },
 } as const;
 
-export default function CommunitySignup() {
+interface CommunitySignupProps {
+  board?: 'main' | 'partner';
+  headlineOverride?: string;
+}
+
+export default function CommunitySignup({
+  board = 'main',
+  headlineOverride,
+}: CommunitySignupProps) {
   const [lang] = useLang();
   const c = copy[lang];
 
@@ -289,6 +297,7 @@ export default function CommunitySignup() {
         educationLevel: educationLevel as 'primary' | 'middle' | 'high' | 'university',
         cardImage: cardImage!,
         cardBackImage: cardBackImage!,
+        board,
         interests: [],
         skills: [],
         participationPreferences: [],
@@ -331,7 +340,7 @@ export default function CommunitySignup() {
             </h1>
 
             <p className="mt-3 text-xl font-bold text-white sm:text-2xl">
-              {c.headline}
+              {headlineOverride || c.headline}
             </p>
 
             <div className="mt-4 flex flex-col items-center justify-center gap-0.5 text-[11px] tracking-widest text-next-muted">

@@ -78,7 +78,19 @@ function encodeAdminKey(key: string): Record<string, string> {
   return { 'x-admin-key-b64': btoa(binary) };
 }
 
-export default function AdminDashboard() {
+interface AdminDashboardProps {
+  apiPrefix?: '/admin' | '/partner-admin';
+  storageKey?: string;
+  title?: string;
+  passwordEnvName?: string;
+}
+
+export default function AdminDashboard({
+  apiPrefix = '/admin',
+  storageKey = 'nextid_admin_key',
+  title = 'لوحة تحكم NEXT ID',
+  passwordEnvName = 'ADMIN_PASSWORD',
+}: AdminDashboardProps) {
   const [lang] = useLang();
   const t = translations[lang];
 
@@ -114,7 +126,7 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     try {
-      const saved = window.sessionStorage.getItem('nextid_admin_key');
+      const saved = window.sessionStorage.getItem(storageKey);
       if (saved) {
         setAdminKey(saved);
         void fetchAll(saved);
@@ -122,7 +134,7 @@ export default function AdminDashboard() {
     } catch {
       // ignore
     }
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     if (!adminKey) return;
@@ -136,7 +148,7 @@ export default function AdminDashboard() {
     if (!silent) setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/admin/overview?t=${Date.now()}`, {
+      const res = await fetch(`${API_BASE}${apiPrefix}/overview?t=${Date.now()}`, {
         headers: encodeAdminKey(key),
         cache: 'no-store',
       });
@@ -152,7 +164,7 @@ export default function AdminDashboard() {
           setOverview(null);
           setAdminKey(null);
           try {
-            window.sessionStorage.removeItem('nextid_admin_key');
+            window.sessionStorage.removeItem(storageKey);
           } catch {
             // ignore
           }
@@ -183,7 +195,7 @@ export default function AdminDashboard() {
     const key = password.trim();
     if (!key) return;
     try {
-      window.sessionStorage.setItem('nextid_admin_key', key);
+      window.sessionStorage.setItem(storageKey, key);
     } catch {
       // ignore
     }
@@ -196,7 +208,7 @@ export default function AdminDashboard() {
     setOverview(null);
     setPassword('');
     try {
-      window.sessionStorage.removeItem('nextid_admin_key');
+      window.sessionStorage.removeItem(storageKey);
     } catch {
       // ignore
     }
@@ -233,7 +245,7 @@ export default function AdminDashboard() {
           }
         : prev
     );
-    await fetch(`${API_BASE}/admin/profiles/${id}/status`, {
+    await fetch(`${API_BASE}${apiPrefix}/profiles/${id}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', ...encodeAdminKey(adminKey) },
       body: JSON.stringify({ isRegistered: nextValue }),
@@ -245,7 +257,7 @@ export default function AdminDashboard() {
     status: 'received' | 'under_review' | 'archived'
   ) => {
     if (!adminKey) return;
-    await fetch(`${API_BASE}/admin/submissions/${id}`, {
+    await fetch(`${API_BASE}${apiPrefix}/submissions/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', ...encodeAdminKey(adminKey) },
       body: JSON.stringify({ status }),
@@ -257,7 +269,7 @@ export default function AdminDashboard() {
     e.preventDefault();
     if (!adminKey) return;
     setManageMsg(null);
-    const res = await fetch(`${API_BASE}/admin/opportunities`, {
+    const res = await fetch(`${API_BASE}${apiPrefix}/opportunities`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...encodeAdminKey(adminKey) },
       body: JSON.stringify({
@@ -285,7 +297,7 @@ export default function AdminDashboard() {
 
   const handleDeleteOpportunity = async (id: string) => {
     if (!adminKey) return;
-    await fetch(`${API_BASE}/admin/opportunities/${id}`, {
+    await fetch(`${API_BASE}${apiPrefix}/opportunities/${id}`, {
       method: 'DELETE',
       headers: encodeAdminKey(adminKey),
     });
@@ -296,7 +308,7 @@ export default function AdminDashboard() {
     e.preventDefault();
     if (!adminKey) return;
     setManageMsg(null);
-    const res = await fetch(`${API_BASE}/admin/activities`, {
+    const res = await fetch(`${API_BASE}${apiPrefix}/activities`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...encodeAdminKey(adminKey) },
       body: JSON.stringify({
@@ -323,7 +335,7 @@ export default function AdminDashboard() {
 
   const handleDeleteActivity = async (id: string) => {
     if (!adminKey) return;
-    await fetch(`${API_BASE}/admin/activities/${id}`, {
+    await fetch(`${API_BASE}${apiPrefix}/activities/${id}`, {
       method: 'DELETE',
       headers: encodeAdminKey(adminKey),
     });
@@ -338,10 +350,10 @@ export default function AdminDashboard() {
             <Lock className="h-6 w-6" />
           </div>
           <h1 className="text-center text-2xl font-extrabold text-white">
-            لوحة تحكم NEXT ID
+            {title}
           </h1>
           <p className="mt-2 text-center text-xs text-next-muted">
-            أدخل كلمة مرور الإدارة (`ADMIN_PASSWORD`) لعرض إحصائيات واهتمامات الشباب وإدارة المحتوى.
+            أدخل كلمة مرور الإدارة ({passwordEnvName}) لعرض الطلبات وإدارة المحتوى.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -409,7 +421,7 @@ export default function AdminDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
-            لوحة تحكم NEXT ID
+            {title}
           </h1>
           <p className="mt-1 text-xs text-next-muted sm:text-sm">
             متابعة اختيارات واهتمامات الشباب، المقترحات، والفرص والأنشطة.

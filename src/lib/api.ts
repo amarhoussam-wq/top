@@ -12,6 +12,7 @@ export interface ProfilePayload {
   educationLevel?: 'primary' | 'middle' | 'high' | 'university';
   cardImage?: string;
   cardBackImage?: string;
+  board?: 'main' | 'partner';
   interests: string[];
   skills: string[];
   participationPreferences: string[];

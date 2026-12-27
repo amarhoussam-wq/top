@@ -63,6 +63,7 @@ export const createProfileSchema = z.object({
   }),
   cardImage: requiredCardImageSchema,
   cardBackImage: requiredCardImageSchema,
+  board: z.enum(['main', 'partner']).default('main'),
   interests: z.array(z.enum(ALLOWED_INTERESTS)).max(9).default([]),
   skills: z.array(z.enum(ALLOWED_SKILLS)).max(8).default([]),
   participationPreferences: z.array(z.enum(ALLOWED_PARTICIPATION)).max(6).default([]),

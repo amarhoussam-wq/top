@@ -10,7 +10,8 @@ import profilesRouter from './routes/profiles.js';
 import opportunitiesRouter from './routes/opportunities.js';
 import activitiesRouter from './routes/activities.js';
 import submissionsRouter from './routes/submissions.js';
-import adminRouter from './routes/admin.js';
+import adminRouter, { createAdminRouter } from './routes/admin.js';
+import { requirePartnerAdminAuth } from './middleware/adminAuth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -72,6 +73,7 @@ export function createApp() {
   app.use('/api/activities', activitiesRouter);
   app.use('/api/submissions', submissionsRouter);
   app.use('/api/admin', adminRouter);
+  app.use('/api/partner-admin', createAdminRouter('partner', requirePartnerAdminAuth));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Endpoint not found.' });

@@ -1,0 +1,14 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import AdminDashboard from '@/components/AdminDashboard';
+---
+
+<Layout title="لوحة تحكم الشريك — NEXT ID">
+  <AdminDashboard
+    client:load
+    apiPrefix="/partner-admin"
+    storageKey="nextid_partner_admin_key"
+    title="لوحة تحكم الشريك — NEXT ID"
+    passwordEnvName="PARTNER_ADMIN_PASSWORD"
+  />
+</Layout>
