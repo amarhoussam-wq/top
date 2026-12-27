@@ -34,7 +34,10 @@ export function createAdminAuth(envVarName: 'ADMIN_PASSWORD' | 'PARTNER_ADMIN_PA
       providedBuf.length !== expectedBuf.length ||
       !crypto.timingSafeEqual(providedBuf, expectedBuf)
     ) {
-      res.status(401).json({ error: 'Invalid admin password.' });
+      console.warn(
+        `[Auth] ${envVarName} mismatch (expectedLen=${expectedBuf.length}, providedLen=${providedBuf.length})`
+      );
+      res.status(401).json({ error: `Invalid admin password (${envVarName}).` });
       return;
     }
 
