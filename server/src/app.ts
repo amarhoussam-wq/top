@@ -53,6 +53,8 @@ export function createApp() {
       status: dbReady ? 'ok' : 'degraded',
       database: dbReady ? 'connected' : 'disconnected',
       service: 'next-id-api',
+      hasAdminPassword: Boolean(process.env.ADMIN_PASSWORD?.trim()),
+      hasPartnerAdminPassword: Boolean(process.env.PARTNER_ADMIN_PASSWORD?.trim()),
       timestamp: new Date().toISOString(),
     });
   });
